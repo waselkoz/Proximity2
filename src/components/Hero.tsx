@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SHIMMER_DARK, SHIMMER_LIGHT } from "@/utils/shimmer";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 const WORDS = ["online stores", "web apps", "booking systems", "client portals", "admin dashboards"];
@@ -40,12 +40,15 @@ function MaskWord({ children, delay }: { children: string; delay: number }) {
 export default function Hero() {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
+  // the word only turns while the hero is on screen: off screen it would keep the phone repainting for nothing
+  const section = useRef<HTMLElement>(null);
+  const onScreen = useInView(section);
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !onScreen) return;
     const id = setInterval(() => setI((n) => (n + 1) % WORDS.length), 2800);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, onScreen]);
 
   // The laptop starts tilted back and stands up as it scrolls into view.
   const stage = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ export default function Hero() {
   const phoneY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [120, 0]);
 
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0E0C0F_0%,#0E0C0F_52%,#3A1620_66%,#F3E6EA_82%,#FFFFFF_92%)] text-white">
+    <section ref={section} className="relative overflow-hidden bg-[linear-gradient(180deg,#0E0C0F_0%,#0E0C0F_52%,#3A1620_66%,#F3E6EA_82%,#FFFFFF_92%)] text-white">
       {/* the Proximity mark turning slowly behind the stage, fading out before the white area */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[1250px] [content-visibility:auto] [mask-image:linear-gradient(to_bottom,black_50%,transparent_85%)]">
         <div className="absolute left-1/2 top-[420px] sm:top-[440px] w-[640px] sm:w-[980px] -translate-x-1/2 opacity-[0.13] animate-[spin-slow_120s_linear_infinite] will-change-transform">
@@ -70,7 +73,7 @@ export default function Hero() {
           transition={{ duration: 0.7, ease: EASE }}
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-sm font-medium text-white/80"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-crimson-light animate-[ping-soft_2.4s_infinite]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-crimson-light" />
           Software development studio
         </motion.p>
 

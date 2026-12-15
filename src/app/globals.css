@@ -50,14 +50,18 @@
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
 }
-@keyframes ping-soft {
-  70% { box-shadow: 0 0 0 8px rgba(194, 84, 108, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(194, 84, 108, 0); }
-}
 /* a real site scrolling inside a phone; --to is how far (percent of the page height) */
 @keyframes site-scroll {
   0%, 6% { transform: translateY(0); }
   94%, 100% { transform: translateY(var(--to, -70%)); }
+}
+/* the courier on the delivery map (ServiceArt): route corners as shares of the map, which the SVG's
+   "slice" fit crops slightly at the sides; 85-100% waits at the door */
+@keyframes courier {
+  0% { transform: translate(32.3%, 70.4%); }
+  24% { transform: translate(34.4%, 49.6%); }
+  56% { transform: translate(70.8%, 46.4%); }
+  85%, 100% { transform: translate(67.7%, 21.6%); }
 }
 /* columns of the work wall; each column holds its list twice, so -50% loops seamlessly */
 @keyframes wall-up {

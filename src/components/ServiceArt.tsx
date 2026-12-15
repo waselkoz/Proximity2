@@ -104,16 +104,15 @@ function TrackingScreen() {
         <path d="M66 176 70 124l70-8-6-62" fill="none" stroke="#90243B" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M66 176 70 124l70-8-6-62" fill="none" stroke="#C2546C" strokeWidth="1.6" strokeDasharray="2 4" strokeLinecap="round" />
         <circle cx="134" cy="54" r="7" fill="#0A0A0A" stroke="#fff" strokeWidth="3" />
-        {/* the driver follows the route, waits at the door, then starts again */}
-        <motion.g
-          initial={{ x: 70, y: 128 }}
-          animate={{ x: [66, 70, 140, 134, 134], y: [176, 124, 116, 54, 54] }}
-          transition={{ duration: 16, times: [0, 0.24, 0.56, 0.85, 1], ease: "linear", repeat: Infinity }}
-        >
+      </svg>
+      {/* The driver follows the route, waits at the door, then starts again. A CSS transform on an HTML layer,
+          so the GPU moves it: a JS or SVG animation would repaint the page on every frame. Keyframes in globals.css. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[60%] animate-[courier_16s_linear_infinite]">
+        <svg viewBox="-11 -11 22 22" className="absolute left-0 top-0 w-[11.4%] -translate-x-1/2 -translate-y-1/2">
           <circle r="11" fill="#90243B" fillOpacity=".18" />
           <circle r="6.5" fill="#90243B" stroke="#fff" strokeWidth="2.5" />
-        </motion.g>
-      </svg>
+        </svg>
+      </div>
       <div className="absolute inset-x-[5%] top-[8%] flex items-center justify-between">
         <span className="grid h-[2.3em] w-[2.3em] place-items-center rounded-full bg-white shadow-sm"><ChevronLeft className="h-[1.2em] w-[1.2em]" /></span>
         <span className="rounded-full bg-white px-[0.9em] py-[0.45em] text-[0.85em] font-semibold shadow-sm">Order #2041</span>
