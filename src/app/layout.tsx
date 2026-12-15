@@ -1,41 +1,30 @@
 import type { Metadata } from "next";
-import { Outfit, Space_Mono } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
-const geistSans = Outfit({
-  variable: "--font-geist-sans",
+// Variable font: one file covers every weight and width.
+const instrument = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
-});
-
-const geistMono = Space_Mono({
-  weight: ["400", "700"],
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  axes: ["wdth"], // narrower cut for headlines
 });
 
 export const metadata: Metadata = {
-  title: "Proximity | Digital Excellence",
-  description: "A premium agency specializing in websites, graphic design, and video editing.",
+  title: "Proximity | Software development studio",
+  description: "Proximity plans, designs and builds web applications, online stores and custom platforms for growing businesses.",
 };
-
-import CustomCursor from "@/components/CustomCursor";
-import Navbar from "@/components/Navbar";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col relative">
-        <CustomCursor />
+    <html lang="en" className={`${instrument.variable} h-full antialiased`}>
+      <body id="top" className="min-h-full flex flex-col font-sans">
+        {/* without JavaScript, show content that would otherwise wait for its scroll reveal */}
+        <noscript><style>{".reveal{opacity:1;transform:none}"}</style></noscript>
         <Navbar />
-        {/* Global Cinematic Film Grain */}
-        <div 
-          className="pointer-events-none fixed inset-0 z-[9997] h-full w-full opacity-[0.05] sm:opacity-[0.03] sm:mix-blend-difference"
-          style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }}
-        ></div>
-        {children}
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

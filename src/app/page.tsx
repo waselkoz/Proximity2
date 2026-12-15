@@ -1,529 +1,175 @@
-"use client";
-
-import { ArrowRight, ArrowDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { playHoverTick, playMechanicalClick } from "../utils/audio";
-import { submitInquiry } from "../utils/submitInquiry";
+import { ArrowRight, Plus } from "lucide-react";
+import { SiNextdotjs, SiReact, SiNodedotjs, SiPostgresql, SiRedis, SiDocker, SiCloudflare } from "react-icons/si";
+import { FaAws } from "react-icons/fa";
+import Hero from "@/components/Hero";
+import Reveal from "@/components/Reveal";
+import Configurator from "@/components/Configurator";
+import ServiceStack from "@/components/ServiceStack";
+import Process from "@/components/Process";
+import ProjectCard from "@/components/ProjectCard";
+import ScrollMarquee from "@/components/ScrollMarquee";
+import WorkWall from "@/components/WorkWall";
+import { PROJECTS } from "@/data/projects";
+import { SERVICES } from "@/data/services";
+
+const stack = [
+  { name: "Next.js", icon: SiNextdotjs },
+  { name: "React", icon: SiReact },
+  { name: "Node.js", icon: SiNodedotjs },
+  { name: "PostgreSQL", icon: SiPostgresql },
+  { name: "Redis", icon: SiRedis },
+  { name: "Docker", icon: SiDocker },
+  { name: "AWS", icon: FaAws },
+  { name: "Cloudflare", icon: SiCloudflare },
+];
+
+// shortcut: answers describe how Proximity works today; keep them in step with real contracts.
+const faqs = [
+  { q: "How much does a project cost?", a: "Every project is different, so we price each one after a short call about what you need. You get a written plan and a quote before any work starts." },
+  { q: "How long does it take?", a: "It depends on the size. A website can be live in a few weeks; a mobile app, store or larger system takes a few months. The timeline comes with your quote." },
+  { q: "Can my site be in Arabic or French?", a: "Yes. We built M&D Parfum in French, Arabic and English, and King Delivery in Arabic. Arabic pages get a full right-to-left layout, not just translated text." },
+  { q: "Do you host the site and look after it after launch?", a: "Yes. We can host your site and keep it running after launch. We agree what that covers on the first call." },
+  { q: "What do you need from me to start?", a: "A short call about your business and what the software should do. If you have them, bring your logo, brand colours, and examples of sites you like." },
+  { q: "Do you work with clients in other countries?", a: "Yes. We work remotely with clients wherever they are. Both of the projects on this site are for businesses in Algeria." },
+];
+
+const container = "mx-auto max-w-[1320px] px-5 sm:px-8";
 
 export default function Home() {
- const [mounted, setMounted] = useState(false);
- const [activePillar, setActivePillar] = useState<number | null>(null);
- 
- // State for the mechanical background flipper
- const [activeBgIndex, setActiveBgIndex] = useState(0);
+  return (
+    <>
+      <Hero />
 
- // State and Ref for Scroll-Triggered Mobile Deck
- const deckRef = useRef<HTMLDivElement>(null);
- const [deckExpanded, setDeckExpanded] = useState(false);
+      {/* SERVICES: a dark stage; big words drift with the scroll, then the colour panels stack */}
+      <section id="services" className="scroll-mt-20 px-2 pt-16 sm:px-3 sm:pt-24">
+        <div className="grain rounded-[28px] bg-night pt-20 pb-1 text-white [--grain:0.14] sm:rounded-[36px] sm:pt-28">
+          <div className={container}>
+            <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <h2 className="lg:col-span-7 text-[clamp(2.8rem,6.4vw,5.75rem)] font-display leading-[0.95] tracking-[-0.04em]">What we build</h2>
+              <p className="lg:col-span-5 max-w-[42ch] text-lg leading-relaxed text-white/65">
+                Apps, websites, stores and the tools that run a business, for phones, browsers and desktops. One team designs and builds all of it.
+              </p>
+            </Reveal>
+          </div>
+          <div className="mt-12 sm:mt-16">
+            <ScrollMarquee rows={[["Mobile apps", "Websites", "Online stores"], ["Web apps", "Desktop apps", "CRMs"]]} />
+          </div>
+          <div className={container}>
+            <nav aria-label="Services" className="-mx-5 mt-12 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:mt-16 sm:px-0">
+              <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+                {SERVICES.map((s) => (
+                  <li key={s.id}>
+                    <a href={`#service-${s.id}`} className="inline-flex min-h-12 items-center rounded-full border border-white/15 px-4 text-[15px] font-medium text-white/85 transition-colors hover:border-white/60 hover:text-white">
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <div className="mx-auto mt-8 max-w-[1400px] px-2 sm:mt-10 sm:px-3">
+            <ServiceStack />
+          </div>
+        </div>
+      </section>
 
- // Form State
- const [formData, setFormData] = useState({ name: "", email: "", details: "" });
- const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+      {/* PROCESS + STACK */}
+      <section id="process" className="scroll-mt-20 pt-20 pb-24 sm:pt-28 sm:pb-32">
+        <div className={container}>
+          <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <h2 className="lg:col-span-7 text-[clamp(2.8rem,6.4vw,5.75rem)] font-display leading-[0.95] tracking-[-0.04em]">How we build</h2>
+            <p className="lg:col-span-5 max-w-[42ch] text-lg leading-relaxed text-body">
+              Five steps, the same on every project. At each one you know what we do, what we need from you and what you get.
+            </p>
+          </Reveal>
+          <div className="mt-16 sm:mt-24">
+            <Process />
+          </div>
 
- const handleFormSubmit = async () => {
-     if (!formData.name || !formData.email) return;
-     playMechanicalClick();
-     setFormStatus("submitting");
-     try {
-         await submitInquiry({ ...formData, service: "General Inquiry" });
-         setFormStatus("success");
-         setFormData({ name: "", email: "", details: "" });
-         setTimeout(() => setFormStatus("idle"), 3000);
-     } catch (error) {
-         setFormStatus("error");
-         setTimeout(() => setFormStatus("idle"), 3000);
-     }
- };
+          <div id="stack" className="mt-28 rounded-3xl bg-mist px-6 py-10 sm:px-12">
+            <h3 className="text-center text-sm font-semibold text-body">Built with technology we trust</h3>
+            <ul className="mt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-x-6 gap-y-8">
+              {stack.map((t) => (
+                <li key={t.name} className="flex flex-col items-center gap-2.5 text-ink/55 transition-colors hover:text-ink">
+                  <t.icon aria-hidden className="h-8 w-8" />
+                  <span className="text-sm font-medium">{t.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
 
- // Scroll-linked Kinetic Background Typography
- const bgText1Ref = useRef<HTMLDivElement>(null);
- const bgText2Ref = useRef<HTMLDivElement>(null);
+      {/* WORK: a band of real client screens drifting behind the heading, then the project cards */}
+      <section id="work" className="scroll-mt-24 pb-24 sm:pb-32">
+        <div className="px-2 sm:px-3">
+          <div className="relative h-[460px] overflow-hidden rounded-[28px] bg-night text-white sm:h-[540px] sm:rounded-[36px]">
+            <WorkWall />
+            <div aria-hidden className="absolute inset-0 bg-linear-to-t from-night via-night/75 to-night/25 lg:bg-linear-to-r lg:from-night lg:via-night/80 lg:to-night/10" />
+            <div className={`${container} relative flex h-full flex-col justify-end pb-10 sm:pb-14 lg:justify-center lg:pb-0`}>
+              <Reveal className="max-w-xl">
+                <h2 className="text-[clamp(2.6rem,5.4vw,4.75rem)] font-display leading-[0.98] tracking-[-0.035em]">Recent work</h2>
+                <p className="mt-5 text-lg leading-relaxed text-white/70">Live projects we designed and built for our clients. Every screen behind this text is real.</p>
+                <Link href="/portfolio" className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-ink transition-colors hover:bg-white/85">
+                  All projects <ArrowRight aria-hidden size={17} />
+                </Link>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+        <div className={`${container} mt-14 grid gap-14 sm:mt-20 md:grid-cols-2 md:gap-10`}>
+          {PROJECTS.map((p) => (
+            <ProjectCard key={p.id} project={p} />
+          ))}
+        </div>
+      </section>
 
- useEffect(() => {
- const handleScroll = () => {
- if (bgText1Ref.current && bgText2Ref.current) {
- // Hardware-accelerated parallax translation based on scroll
- bgText1Ref.current.style.transform = `translateX(${-window.scrollY * 0.4}px)`;
- bgText2Ref.current.style.transform = `translateX(${window.scrollY * 0.4 - 1500}px)`;
- }
- };
- window.addEventListener("scroll", handleScroll, { passive: true });
- return () => window.removeEventListener("scroll", handleScroll);
- }, []);
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-24 bg-mist py-24 sm:py-32">
+        <div className={`${container} grid gap-12 lg:grid-cols-12`}>
+          <Reveal className="lg:col-span-4">
+            <h2 className="text-[clamp(2.4rem,4.6vw,3.75rem)] font-display leading-[1.02] tracking-[-0.03em]">Questions, answered</h2>
+            <p className="mt-5 max-w-[34ch] text-lg leading-relaxed text-body">
+              Something else on your mind? Email{" "}
+              <a href="mailto:hello@proximity.agency" className="font-semibold text-ink underline decoration-crimson/40 underline-offset-4 hover:decoration-crimson">hello@proximity.agency</a>.
+            </p>
+          </Reveal>
+          <div className="lg:col-span-8 divide-y divide-ink/10 border-y border-ink/10">
+            {faqs.map((f, n) => (
+              <details key={f.q} name="faq" open={n === 0} className="group">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg sm:text-xl font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <Plus aria-hidden className="h-6 w-6 shrink-0 text-crimson transition-transform duration-300 group-open:rotate-45" />
+                </summary>
+                <p className="max-w-[62ch] pb-7 leading-relaxed text-body">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
- useEffect(() => {
- const observer = new IntersectionObserver(
- (entries) => {
- if (entries[0].isIntersecting) {
- setDeckExpanded(true);
- } else {
- setDeckExpanded(false);
- }
- },
- { threshold: 0.4 } // Wait until the deck is mostly in view before expanding
- );
-
- if (deckRef.current) {
- observer.observe(deckRef.current);
- }
- return () => observer.disconnect();
- }, []);
-
- useEffect(() => {
- setMounted(true);
- 
- // Mechanical visual engine: flips background every 3 seconds
- const interval = setInterval(() => {
- setActiveBgIndex((prev) => (prev + 1) % 3);
- }, 3000);
- 
- return () => clearInterval(interval);
- }, []);
-
- return (
- <div className="w-full bg-white text-[#0A0A0A] font-sans selection:bg-[#90243B] selection:text-white overflow-x-hidden relative">
- 
- {/* CSS to hide scrollbar for the mobile swipe carousel but keep functionality */}
- <style jsx global>{`
- .no-scrollbar::-webkit-scrollbar {
- display: none;
- }
- .no-scrollbar {
- -ms-overflow-style: none;
- scrollbar-width: none;
- }
- `}</style>
-
- {/* GLOBAL HOMEPAGE ENHANCEMENTS: Structural Grid & Watermark */}
- {/* 1. Architectural Grid Lines */}
- <div className="pointer-events-none fixed inset-0 z-0 flex w-full justify-between px-5 sm:px-12 opacity-[0.03]">
-    <div className="h-full w-[1px] bg-black"></div>
-    <div className="h-full w-[1px] bg-black"></div>
-    <div className="h-full w-[1px] bg-black"></div>
-    <div className="h-full w-[1px] bg-black"></div>
- </div>
- 
- {/* 2. Typographic Watermark (Translates on scroll) */}
- <motion.div 
-    className="pointer-events-none fixed top-[30vh] left-0 w-full z-0 overflow-hidden flex justify-center opacity-[0.02] mix-blend-multiply"
-    initial={{ x: "10%" }}
-    animate={{ x: "-10%" }}
-    transition={{ duration: 20, repeat: Infinity, repeatType: "reverse", ease: "linear" }}
- >
-    <span className="font-black text-[30vw] uppercase tracking-tighter leading-none whitespace-nowrap">
-        PRXMTY_V2
-    </span>
- </motion.div>
-
- {/* 1. The Mechanical Shutter (Load Animation) */}
- <div className={`fixed inset-x-0 top-0 h-[50dvh] bg-[#0A0A0A] z-[100] ${mounted ? 'animate-shutter-up' : ''} pointer-events-none`}></div>
- <div className={`fixed inset-x-0 bottom-0 h-[50dvh] bg-[#0A0A0A] z-[100] ${mounted ? 'animate-shutter-down' : ''} pointer-events-none flex items-center justify-center`}>
- <Image src="/Logo_crimson.png" alt="Proximity Logo" width={300} height={100} className={`h-6 sm:h-8 w-auto object-contain brightness-0 invert absolute top-1/2 -translate-y-1/2 transition-opacity duration-500 ${mounted ? 'opacity-0' : 'opacity-100'}`} priority />
- </div>
-
- <main className="w-full relative z-10 pt-24 sm:pt-0">
- 
- {/* Hero Section: The Mechanical Visual Engine */}
- <section className="px-5 sm:px-12 max-w-[1400px] mx-auto flex flex-col items-start min-h-[85dvh] sm:min-h-[100dvh] justify-center relative overflow-hidden sm:overflow-visible">
- 
- {/* THE VISUAL ENGINE (Background Flipper) */}
- {/* We use extreme clip-path transitions to simulate a mechanical shutter sliding across the screen when the image flips, avoiding cheap soft fades */}
- 
- {/* State 0: Stark White Noise */}
- <div 
- className="fixed inset-0 -z-20 bg-white transition-all duration-[1.2s] ease-[cubic-bezier(0.76,0,0.24,1)] pointer-events-none"
- style={{ clipPath: activeBgIndex === 0 ? "inset(0 0 0 0)" : "inset(0 100% 0 0)" }}
- >
- <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
- </div>
- 
- {/* State 1: Brutalist Concrete */}
- <div 
- className="fixed inset-0 -z-20 transition-all duration-[1.2s] ease-[cubic-bezier(0.76,0,0.24,1)] pointer-events-none"
- style={{ clipPath: activeBgIndex === 1 ? "inset(0 0 0 0)" : "inset(100% 0 0 0)" }}
- >
- <Image src="/brutalist.jpg" alt="Architecture" fill className="object-cover grayscale contrast-125" priority />
- <div className="absolute inset-0 bg-white/10 "></div>
- </div>
- 
- {/* State 2: Cinematic Crimson */}
- <div 
- className="fixed inset-0 -z-20 transition-all duration-[1.2s] ease-[cubic-bezier(0.76,0,0.24,1)] pointer-events-none"
- style={{ clipPath: activeBgIndex === 2 ? "inset(0 0 0 0)" : "inset(0 0 100% 0)" }}
- >
- <Image src="/motion.jpg" alt="Cinematic Motion" fill className="object-cover contrast-150 saturate-200" priority />
- <div className="absolute inset-0 bg-black/40"></div>
- </div>
- 
- {/* Static, Massive, High-Contrast Typography */}
- <h1 className="text-[14vw] sm:text-[6.5rem] lg:text-[8rem] font-black tracking-tighter leading-[0.85] sm:leading-[0.85] mb-12 sm:mb-16 max-w-6xl uppercase break-words relative z-10 text-white mix-blend-difference">
- We craft <br className="hidden sm:block"/> 
- architecture <br className="hidden lg:block"/> 
- for brands that value <span className="bg-white text-black px-1 sm:px-2 whitespace-nowrap mt-2 sm:mt-0 inline-block mix-blend-normal">precision.</span>
- </h1>
- 
- <div className="flex flex-col sm:flex-row gap-8 sm:gap-16 items-start relative z-10 text-white mix-blend-difference">
- <Link href="/portfolio" className="group flex items-center gap-4 sm:gap-6 pb-2 sm:pb-3 border-b-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] pr-2 sm:pr-4 border-white">
- <span>Explore Work</span>
- <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center bg-white group-hover:bg-[#90243B] transition-colors">
- <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-black group-hover:text-white transition-transform group-hover:translate-x-[1px]" />
- </div>
- </Link>
- 
- <Link href="#contact" className="group flex items-center gap-4 sm:gap-6 pb-2 sm:pb-3 border-b-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] pr-2 sm:pr-4 border-white/40 hover:border-white transition-colors text-white/70 hover:text-white">
- <span>Book a Project</span>
- <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center border border-white/40 group-hover:border-white transition-colors">
- <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white/70 group-hover:text-white transition-transform group-hover:translate-x-[1px]" />
- </div>
- </Link>
- </div>
- 
- {/* Mechanical Engine Indicator */}
- <div className="absolute bottom-12 left-5 sm:left-12 font-mono text-[8px] tracking-[0.3em] text-white/50 uppercase flex gap-4 pointer-events-none mix-blend-difference">
- <span>Status: Online</span>
- <span>View: 0{activeBgIndex + 1}</span>
- </div>
-
- </section>
-
- {/* The Capabilities Statement (Inserted immediately after Hero) */}
- <section id="capabilities" className="w-full bg-white text-[#0A0A0A] border-t border-[#E5E5E5] relative z-10 overflow-hidden">
- 
- {/* Tactical Architectural Grid Background */}
- <div className="absolute inset-0 z-0 pointer-events-none" style={{
- backgroundImage: `
- linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
- linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px)
- `,
- backgroundSize: '4rem 4rem'
- }}>
- {/* Fade out the grid at top and bottom */}
- <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white opacity-80" />
- 
- {/* Massive Structural Crosshairs */}
- <div className="absolute top-[25%] left-[25%] w-[100px] h-[1px] bg-black/10 -translate-x-1/2" />
- <div className="absolute top-[25%] left-[25%] w-[1px] h-[100px] bg-black/10 -translate-y-1/2" />
- 
- <div className="absolute bottom-[25%] right-[25%] w-[100px] h-[1px] bg-black/10 translate-x-1/2" />
- <div className="absolute bottom-[25%] right-[25%] w-[1px] h-[100px] bg-black/10 translate-y-1/2" />
- </div>
-
- <div className="max-w-[1400px] mx-auto relative z-10 px-5 sm:px-12 pt-32 sm:pt-48 pb-20 sm:pb-32">
- <div className="font-mono text-[9px] sm:text-[10px] text-[#0A0A0A]/40 mb-12 sm:mb-20 uppercase tracking-[0.2em] flex gap-4 items-center">
- <span>01 Capabilities</span>
- <div className="flex-1 h-[1px] bg-[#E5E5E5]"></div>
- </div>
- {/* The Refined Manifesto */}
- <div className="w-full max-w-[95vw] md:max-w-6xl mb-24 sm:mb-40 pt-10">
- <h2 className="text-[clamp(1.5rem,5vw,4.5rem)] font-black uppercase tracking-[-0.04em] leading-[1.6] sm:leading-[1.5] text-[#0A0A0A]">
- Whether it&apos;s a <br className="hidden lg:block"/>
- <span className="inline-block bg-white text-[#0A0A0A] border-2 sm:border-4 border-[#0A0A0A] shadow-[4px_4px_0px_0px_#0A0A0A] sm:shadow-[8px_8px_0px_0px_#0A0A0A] px-3 sm:px-6 py-1 sm:py-2 mx-1 sm:mx-3 -rotate-3 transform transition-transform hover:scale-105 hover:rotate-0">Website</span>, 
- a <br className="hidden lg:block"/>
- <span className="inline-block bg-[#0A0A0A] text-white border-2 sm:border-4 border-[#0A0A0A] px-3 sm:px-6 py-1 sm:py-2 mx-1 sm:mx-3 rotate-2 transform transition-transform hover:scale-105 hover:-rotate-2">Brand Identity</span>, 
- <br className="hidden lg:block"/>
- or <span className="inline-block bg-[#90243B] text-white border-2 sm:border-4 border-[#90243B] px-3 sm:px-6 py-1 sm:py-2 mx-1 sm:mx-3 -rotate-1 transform transition-transform hover:scale-105 hover:rotate-2">Video Editing</span>—<br className="hidden lg:block"/>we&apos;ve 
- got it covered.
- </h2>
- </div>
- 
- {/* The Universal Interactive Deck */}
- <div className="relative w-full mt-12 md:mt-0">
- 
- {/* --- UNIVERSAL DECK (Mobile & Desktop) --- */}
- <div 
- ref={deckRef}
- className="relative w-[60vw] sm:w-[45vw] lg:w-[25vw] aspect-[3/4] mx-auto mt-16 lg:mt-32 mb-40 lg:mb-64 perspective-1000"
- >
- 
- {/* Card 1: Brand Identity (Bottom Left) */}
- <div 
- onMouseEnter={playHoverTick}
- onClick={playMechanicalClick}
- className={`group absolute inset-0 w-full h-full bg-white border border-[#E5E5E5] p-2 shadow-2xl transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:z-50 hover:-translate-y-12 hover:-rotate-6 hover:scale-110 cursor-pointer ${deckExpanded ? 'z-40 rotate-[-10deg] -translate-x-[18vw] lg:-translate-x-[12vw] translate-y-32 lg:translate-y-24 scale-100' : 'z-20 rotate-0 translate-x-0 translate-y-0 scale-90'}`}>
- <div className="flex justify-between items-center h-[12%] px-1 pb-1">
- <span className="font-black uppercase text-[1rem] leading-none tracking-tighter text-[#0A0A0A]">Brand Identity</span>
- <span className="font-mono text-[9px] tracking-widest text-[#0A0A0A]/40">[ 001 ]</span>
- </div>
- <div className="w-full h-[88%] bg-[#0A0A0A] relative overflow-hidden border border-[#E5E5E5] p-1">
- <div className="relative w-full h-full overflow-hidden">
- <Image src="/cap-logo.jpg" alt="Visual Identity / Logo" fill className="object-cover transition-all duration-700" />
- <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-50 transition-opacity duration-700 pointer-events-none"></div>
- </div>
- </div>
- </div>
-
- {/* Card 2: Website (Hero Top) */}
- <div 
- onMouseEnter={playHoverTick}
- onClick={playMechanicalClick}
- className={`group absolute inset-0 w-full h-full bg-white border border-[#E5E5E5] p-2 shadow-2xl transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:z-50 hover:-translate-y-16 hover:scale-110 cursor-pointer ${deckExpanded ? 'z-10 rotate-[2deg] -translate-y-24 scale-105' : 'z-30 rotate-0 translate-x-0 translate-y-0 scale-90'}`}>
- <div className="flex justify-between items-center h-[12%] px-1 pb-1">
- <span className="font-black uppercase text-[1rem] leading-none tracking-tighter text-[#0A0A0A]">Website</span>
- <span className="font-mono text-[9px] tracking-widest text-[#0A0A0A]/40">[ 002 ]</span>
- </div>
- <div className="w-full h-[88%] bg-[#0A0A0A] relative overflow-hidden border border-[#E5E5E5] p-1">
- <div className="relative w-full h-full overflow-hidden">
- <Image src="/cap-website-pc.jpg" alt="Corporate Website Design" fill className="object-cover transition-all duration-700" />
- <div className="absolute inset-0 bg-[#90243B] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
- </div>
- </div>
- </div>
-
- {/* Card 3: Video (Pushed Right) */}
- <div 
- onMouseEnter={playHoverTick}
- onClick={playMechanicalClick}
- className={`group absolute inset-0 w-full h-full bg-white border border-[#E5E5E5] p-2 shadow-2xl transition-all duration-1000 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:z-50 hover:-translate-y-12 hover:rotate-6 hover:scale-110 cursor-pointer ${deckExpanded ? 'z-30 rotate-[12deg] translate-x-[30vw] lg:translate-x-[20vw] translate-y-28 lg:translate-y-20 scale-100' : 'z-10 rotate-0 translate-x-0 translate-y-0 scale-90'}`}>
- <div className="flex justify-between items-center h-[12%] px-1 pb-1">
- <span className="font-black uppercase text-[1rem] leading-none tracking-tighter text-[#0A0A0A]">Video Editing</span>
- <span className="font-mono text-[9px] tracking-widest text-[#0A0A0A]/40">[ 003 ]</span>
- </div>
- <div className="w-full h-[88%] bg-[#0A0A0A] relative overflow-hidden border border-[#E5E5E5] p-1">
- <div className="relative w-full h-full overflow-hidden">
- <Image src="/cap-video-ui.jpg" alt="Cinematic Video Editing" fill className="object-cover transition-all duration-700" />
- <div className="absolute inset-0 bg-[#90243B] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
- </div>
- </div>
- </div>
-
- </div>
- </div>
-
-
-
- </div>
- </section>
-
-
- {/* 4. The Kinetic Pillars (Core Disciplines) */}
- <section id="disciplines" className="w-full bg-[#0A0A0A] text-white overflow-hidden border-t-[6px] sm:border-t-8 border-[#90243B] z-10 relative isolate transform-gpu will-change-transform">
- <div className="px-5 sm:px-12 py-10 sm:py-12">
- <div className="font-mono text-[9px] sm:text-[10px] text-white/40 uppercase tracking-[0.2em]">
- 02 Core Disciplines
- </div>
- </div>
- 
- <div className="flex flex-col lg:flex-row w-full h-[500px] sm:h-[600px] lg:h-[75vh]">
- {[
- { 
- num: "01", 
- title: "Software Engineering", 
- label: "Digital Architecture",
- desc: "We architect high-performance, conversion-optimized digital experiences. Every interaction is calculated. Every millisecond counts.",
- image: "/acc-website.jpg",
- shape: "rectangle",
- link: "/software"
- },
- { 
- num: "02", 
- title: "Graphic Design", 
- label: "Visual Identity",
- desc: "We strip away the noise. We build monolithic brands that command authority through stark contrast and disciplined design systems.",
- image: "/acc-branding-v3.jpg",
- shape: "circle",
- link: "/branding"
- },
- { 
- num: "03", 
- title: "Video Editing", 
- label: "Motion Design",
- desc: "Cinematic precision. We construct motion graphics and video edits with the exactness of an architectural blueprint.",
- image: "/acc-video.jpg",
- shape: "triangle",
- link: "/video"
- }
- ].map((pillar, idx) => {
- const isActive = activePillar === idx;
- const isOtherActive = activePillar !== null && activePillar !== idx;
- 
- return (
- <div 
- key={idx}
- onMouseEnter={() => { playHoverTick(); setActivePillar(idx); }}
- onMouseLeave={() => setActivePillar(null)}
- onClick={() => { playMechanicalClick(); setActivePillar(isActive ? null : idx); }}
- className={`group relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#1F1F1F] p-6 sm:p-12 cursor-pointer transition-[flex-grow,background-color,opacity] duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] overflow-hidden transform-gpu 
-  ${isActive 
-  ? 'flex-[3.5] lg:flex-[3.5] bg-white text-black' 
-  : isOtherActive 
-  ? 'flex-[0.7] lg:flex-[0.5] opacity-50 bg-[#0A0A0A]' 
-  : 'flex-1 bg-[#0A0A0A]'}
-  `}
- >
- {/* Unique Creative Background (Visible only when active, disabled on mobile for performance) */}
- <div className={`hidden lg:block absolute inset-0 pointer-events-none transition-opacity duration-1000 ${isActive ? 'opacity-100' : 'opacity-0'}`}>
- {pillar.num === "01" && (
- <div className="w-full h-full" style={{backgroundImage: 'radial-gradient(#00000015 1px, transparent 1px)', backgroundSize: '24px 24px'}}></div>
- )}
- {pillar.num === "02" && (
- <div className="w-full h-full" style={{backgroundImage: 'linear-gradient(45deg, #00000005 25%, transparent 25%, transparent 50%, #00000005 50%, #00000005 75%, transparent 75%, transparent)', backgroundSize: '64px 64px'}}></div>
- )}
- {pillar.num === "03" && (
- <div className="w-full h-full" style={{backgroundImage: 'linear-gradient(90deg, #0000000A 1px, transparent 1px), linear-gradient(0deg, #0000000A 1px, transparent 1px)', backgroundSize: '100px 100px'}}></div>
- )}
- </div>
-
- {/* Header Section */}
- <div className="relative z-10 flex justify-between w-full items-start">
- <div className={`font-mono text-[8px] sm:text-[10px] tracking-[0.2em] uppercase transition-colors duration-500 ${isActive ? 'text-[#90243B]' : 'text-white/40'}`}>
- {pillar.num} {pillar.label}
- </div>
- 
- <div className="flex items-center gap-3">
- {/* Open Indicator */}
- <div className={`flex items-center gap-2 sm:gap-3 transition-all duration-300 ${isActive ? 'opacity-0 hidden' : 'opacity-100 text-white'}`}>
- <ArrowDown size={20} className="animate-bounce" />
- <span className="font-mono text-xs sm:text-sm tracking-[0.2em] uppercase font-bold">OPEN</span>
- </div>
- 
- {/* Tiny Brutalist Shape Icon */}
- <div className={`transition-opacity duration-700 delay-200 ${isActive ? 'opacity-100' : 'opacity-0 hidden'}`}>
- {pillar.shape === 'rectangle' && <div className="w-3 h-3 border-2 border-black"></div>}
- {pillar.shape === 'circle' && <div className="w-3 h-3 rounded-full border-2 border-black"></div>}
- {pillar.shape === 'triangle' && <div className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[10px] border-b-black"></div>}
- </div>
- </div>
- </div>
- 
- {/* Expanded Content (Images & Words) */}
- {/* Expanded Content (Images & Words) */}
- {isActive && (
- <div className="z-10 flex-1 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-12 mt-8 lg:mt-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
- 
- {/* Words */}
- <div className="w-full lg:w-full max-w-2xl flex flex-col items-start lg:pr-8">
- <div className="font-sans font-medium text-sm sm:text-base lg:text-lg leading-relaxed tracking-tight text-[#0A0A0A]">
- {pillar.desc}
- </div>
- {/* Brutalist Explore Button / Link */}
- {pillar.link ? (
- <Link href={pillar.link} onClick={(e) => e.stopPropagation()} className="mt-8 px-6 py-3 border-2 border-black font-black uppercase tracking-widest text-[10px] sm:text-xs hover:bg-[#90243B] hover:border-[#90243B] hover:text-white transition-all duration-300 flex items-center justify-center gap-3 group/btn bg-white w-fit relative z-50 pointer-events-auto">
- Explore Module 
- <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
- </Link>
- ) : (
- <button onClick={(e) => e.stopPropagation()} className="mt-8 px-6 py-3 border-2 border-black font-black uppercase tracking-widest text-[10px] sm:text-xs hover:bg-[#90243B] hover:border-[#90243B] hover:text-white transition-all duration-300 flex items-center justify-center gap-3 group/btn bg-white w-fit relative z-50 pointer-events-auto">
- Explore Module 
- <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
- </button>
- )}
- </div>
-
- </div>
- )}
- {/* Footer Section */}
- <div className={`w-full flex justify-start relative z-10 transition-all duration-700 ${isActive ? 'mt-8 lg:mt-auto' : 'mt-auto'}`}>
- <h3 className={`text-4xl sm:text-6xl font-black uppercase tracking-tighter origin-left transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]
- ${isActive ? 'scale-100 lg:scale-[1.8] translate-y-[-5px] sm:translate-y-[-10px]' : 'scale-90 lg:scale-100'}
- ${isOtherActive ? 'scale-75 lg:scale-75 opacity-50' : ''}
- `}>
- {pillar.title}
- </h3>
- </div>
- </div>
- );
- })}
- </div>
- </section>
- {/* 5. The Monolithic Reveal (Initiate Section) */}
- <motion.section 
- id="contact"
- className="w-full bg-gradient-to-b from-[#90243B] to-[#2D030D] text-white px-5 sm:px-12 py-10 sm:py-20 relative min-h-[100dvh] flex flex-col justify-between overflow-hidden"
- initial="hidden"
- whileInView="visible"
- viewport={{ once: true, amount: 0.01 }}
- >
- 
- {/* Monolithic Pillars Overlay */}
- <div className="absolute inset-0 z-50 pointer-events-none flex">
- {[...Array(6)].map((_, i) => (
- <motion.div 
- key={i}
- className="flex-1 bg-black h-[120%] -translate-y-[10%]"
- initial={{ y: "-10%" }}
- whileInView={{ y: i % 2 === 0 ? "-120%" : "120%" }}
- viewport={{ once: true, amount: "some" }}
- transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], delay: 0.1 + (i * 0.08) }}
- />
- ))}
- </div>
-
- {/* Footer Content */}
- <div className="w-full flex justify-between items-start mb-10 sm:mb-20 relative z-10">
- <div className="font-mono text-[9px] sm:text-[10px] text-white/60 uppercase tracking-[0.2em]">
- 03 Contact
- </div>
- <div className="font-mono text-[9px] sm:text-[10px] text-white uppercase tracking-[0.2em] flex items-center gap-3">
- <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
- ACCEPTING NEW CLIENTS
- </div>
- </div>
-
- {/* Typography Header */}
- <div className="w-full flex items-center mb-16 sm:mb-32 relative group cursor-default">
- <h2 className="text-[13vw] sm:text-[9rem] lg:text-[11rem] font-black uppercase tracking-tighter leading-[0.8] text-white flex items-end gap-3 sm:gap-6 transition-transform duration-1000 group-hover:translate-x-4">
- LET'S BUILD.
- <span className="w-[6vw] h-[10vw] sm:w-[4rem] sm:h-[6.5rem] lg:w-[5rem] lg:h-[8rem] bg-white animate-[pulse_1s_ease-in-out_infinite] inline-block mb-[1vw] sm:mb-[1rem]"></span>
- </h2>
- </div>
-
- {/* Grid Layout for Contact & Form */}
- <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8 mt-auto">
- 
- {/* Left: Contact info */}
- <div className="lg:col-span-5 flex flex-col justify-end border-t lg:border-t-0 lg:border-r border-white/20 pt-10 lg:pt-0 lg:pr-12 relative z-10">
- <a href="mailto:hello@proximity.agency" className="text-2xl sm:text-4xl text-white hover:text-white/60 transition-colors border-b-[3px] border-white/20 hover:border-white pb-2 self-start font-black tracking-tighter uppercase mb-8">
- hello@proximity.agency
- </a>
- <div className="font-mono text-[9px] sm:text-[10px] text-white/50 uppercase tracking-[0.2em] flex flex-col gap-2">
- <span>Operating HQ London</span>
- <span>Worldwide Remote Available</span>
- </div>
- </div>
-
- {/* Right: Stripped Form */}
- <div className="lg:col-span-7 flex flex-col gap-6 w-full lg:pl-12 relative z-10">
- <input 
-    type="text" 
-    value={formData.name}
-    onChange={(e) => setFormData({...formData, name: e.target.value})}
-    className="w-full bg-transparent border-b border-white/20 text-sm sm:text-lg py-5 outline-none focus:border-white transition-colors font-black uppercase tracking-[0.1em] text-white placeholder:text-white/40 rounded-none" 
-    placeholder="01 NAME / ORGANIZATION" 
- />
- <input 
-    type="email" 
-    value={formData.email}
-    onChange={(e) => setFormData({...formData, email: e.target.value})}
-    className="w-full bg-transparent border-b border-white/20 text-sm sm:text-lg py-5 outline-none focus:border-white transition-colors font-black uppercase tracking-[0.1em] text-white placeholder:text-white/40 rounded-none" 
-    placeholder="02 EMAIL ADDRESS" 
- />
- <input 
-    type="text" 
-    value={formData.details}
-    onChange={(e) => setFormData({...formData, details: e.target.value})}
-    className="w-full bg-transparent border-b border-white/20 text-sm sm:text-lg py-5 outline-none focus:border-white transition-colors font-black uppercase tracking-[0.1em] text-white placeholder:text-white/40 rounded-none" 
-    placeholder="03 PROJECT DETAILS" 
- />
- 
- <button 
-    onClick={handleFormSubmit}
-    disabled={formStatus === "submitting" || formStatus === "success"}
-    className="w-full bg-white text-black py-6 sm:py-8 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.3em] hover:bg-[#1A233A] hover:text-white transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
- >
-    {formStatus === "idle" && "[ SUBMIT INQUIRY ]"}
-    {formStatus === "submitting" && "[ TRANSMITTING... ]"}
-    {formStatus === "success" && "[ TRANSMISSION SUCCESS ]"}
-    {formStatus === "error" && "[ TRANSMISSION FAILED ]"}
- </button>
- </div>
-
- </div>
- </motion.section>
-
- </main>
- </div>
- );
+      {/* CONTACT / CONFIGURATOR */}
+      <section id="contact" className="scroll-mt-24 p-2 sm:p-3">
+        <div className="grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-night text-white [--grain:0.14]">
+          {/* the Proximity mark from the hero, turning slowly in the corner: the page ends where it began */}
+          <div aria-hidden className="pointer-events-none absolute -right-48 -top-40 w-[560px] opacity-[0.09] animate-[spin-slow_120s_linear_infinite] will-change-transform sm:-right-56 sm:-top-56 sm:w-[860px]">
+            <Image src="/logo-mark-lg.png" alt="" width={1341} height={1299} sizes="(min-width: 640px) 860px, 560px" className="h-auto w-full" />
+          </div>
+          <div className={`${container} relative py-20 sm:py-28`}>
+            <div className="max-w-2xl">
+              <h2 className="text-[clamp(2.1rem,4.5vw,3.75rem)] font-display leading-[1.02] tracking-[-0.03em]">Start a project</h2>
+              <p className="mt-5 text-lg text-white/65 leading-relaxed">
+                Tell us what you need and how to reach you. We&apos;ll get back to you with a plan and a quote.
+              </p>
+            </div>
+            <div className="mt-12">
+              <Configurator />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }

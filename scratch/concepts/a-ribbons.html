@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A — Ribbons</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: var(--night); }
+  .nav { color: #fff; }
+
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; background: var(--night); color: #fff; overflow: hidden; padding-bottom: 140px; }
+  .hero > .wrap { position: relative; z-index: 2; padding-top: 200px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); }
+  .eyebrow i { width: 28px; height: 2px; background: var(--crimson-light); border-radius: 2px; }
+  h1 { margin-top: 28px; max-width: 13ch; font-size: clamp(48px, 7.2vw, 104px); line-height: .98; letter-spacing: -0.045em; font-weight: 800; }
+  h1 .soft { font-weight: 300; color: rgba(255,255,255,.88); }
+  .lede { margin-top: 32px; max-width: 44ch; font-size: 20px; line-height: 1.6; color: rgba(255,255,255,.66); }
+  .ctas { margin-top: 44px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  /* ribbons */
+  .ribbons { position: absolute; z-index: 1; right: -6vw; top: 0; width: min(66vw, 980px); height: 100%; pointer-events: none; }
+  .ribbons path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s var(--ease) forwards; }
+  .ribbons .dot { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: pop .6s var(--ease) forwards; }
+  .float-a { animation: floatA 9s ease-in-out 2s infinite alternate; }
+  .float-b { animation: floatB 11s ease-in-out 2s infinite alternate; }
+  .float-c { animation: floatA 13s ease-in-out 2.4s infinite alternate-reverse; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { to { transform: scale(1); } }
+  @keyframes floatA { to { transform: translate(-14px, 18px); } }
+  @keyframes floatB { to { transform: translate(16px, -14px) rotate(-1.5deg); } }
+
+  .glow { position: absolute; inset: 0; background: radial-gradient(45% 55% at 72% 45%, rgba(144,36,59,.32), transparent 70%); }
+
+  /* proof strip inside hero */
+  .proof { position: relative; z-index: 2; margin-top: 96px; display: flex; gap: 48px; flex-wrap: wrap; align-items: center; color: rgba(255,255,255,.5); font-size: 14px; font-weight: 600; }
+  .proof b { color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* next section overlaps the hero with a curved edge: the blend */
+  .next { position: relative; z-index: 3; margin-top: -90px; background: #fff; border-radius: 48px 48px 0 0; padding: 110px 0 120px; }
+  .next h2 { font-size: clamp(36px, 4.4vw, 60px); letter-spacing: -0.035em; line-height: 1.05; font-weight: 800; max-width: 16ch; }
+  .services { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .svc { position: relative; padding: 34px; border-radius: 28px; background: var(--mist); overflow: hidden; transition: transform .4s var(--ease), background .4s; }
+  .svc:hover { transform: translateY(-6px); background: var(--crimson-soft); }
+  .svc h3 { font-size: 24px; letter-spacing: -0.02em; margin-top: 60px; }
+  .svc p { margin-top: 10px; color: var(--body); line-height: 1.6; }
+  .svc .n { font-size: 14px; font-weight: 700; color: var(--crimson); }
+  .svc svg { position: absolute; right: -30px; top: -30px; width: 150px; opacity: .9; }
+
+  /* ribbon that crosses from the hero into the white panel */
+  .bridge { position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% - 330px); height: 520px; pointer-events: none; }
+  .bridge path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.2s var(--ease) .9s forwards; }
+
+  @media (max-width: 900px) {
+    .hero > .wrap { padding-top: 140px; }
+    .ribbons { width: 150vw; right: -70vw; top: 22%; opacity: .55; }
+    .proof { margin-top: 56px; gap: 24px; }
+    .services { grid-template-columns: 1fr; }
+    .next { border-radius: 32px 32px 0 0; padding: 80px 0; }
+    .bridge { display: none; }
+  }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="glow"></div>
+
+  <svg class="ribbons" viewBox="0 0 900 900" aria-hidden="true">
+    <defs>
+      <linearGradient id="r1" gradientUnits="userSpaceOnUse" x1="940" y1="160" x2="380" y2="250"><stop offset="0" stop-color="#90243B" stop-opacity="0"/><stop offset="1" stop-color="#C2546C"/></linearGradient>
+      <linearGradient id="r2" gradientUnits="userSpaceOnUse" x1="520" y1="940" x2="420" y2="430"><stop offset="0" stop-color="#90243B" stop-opacity="0"/><stop offset=".55" stop-color="#90243B" stop-opacity=".9"/><stop offset="1" stop-color="#90243B"/></linearGradient>
+      <linearGradient id="r3" gradientUnits="userSpaceOnUse" x1="940" y1="700" x2="660" y2="560"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".55"/></linearGradient>
+    </defs>
+    <g class="float-a">
+      <path pathLength="1" d="M 940 170 C 760 110, 560 150, 400 250" stroke="url(#r1)" stroke-width="64"/>
+      <circle class="dot" style="animation-delay:1.4s" cx="400" cy="250" r="40" fill="#fff"/>
+    </g>
+    <g class="float-b">
+      <path pathLength="1" style="animation-delay:.2s" d="M 520 940 C 540 760, 330 690, 300 560 C 280 470, 350 420, 430 430" stroke="url(#r2)" stroke-width="72"/>
+      <circle class="dot" style="animation-delay:1.6s" cx="430" cy="430" r="42" fill="#C2546C"/>
+    </g>
+    <g class="float-c">
+      <path pathLength="1" style="animation-delay:.45s" d="M 940 700 C 860 640, 760 560, 660 560" stroke="url(#r3)" stroke-width="56"/>
+      <circle class="dot" style="animation-delay:1.9s" cx="660" cy="560" r="34" fill="#90243B"/>
+    </g>
+  </svg>
+
+  <nav class="nav"><div class="wrap">
+    <a class="brand" href="#"><img src="logo-mark.png" alt="">Proximity</a>
+    <div class="links"><a href="#">Services</a><a href="#">How we work</a><a href="#">Work</a><a href="#">Contact</a></div>
+    <a class="btn btn-primary btn-sm" href="#">Start a project</a>
+    <button class="menu-btn" aria-label="Menu"></button>
+  </div></nav>
+
+  <div class="wrap">
+    <p class="eyebrow rise"><i></i>Software development studio</p>
+    <h1 class="rise" style="animation-delay:.1s"><span class="soft">Software that</span> moves your business forward.</h1>
+    <p class="lede rise" style="animation-delay:.2s">We plan, design and build web applications, online stores and custom platforms that stay fast as you grow.</p>
+    <div class="ctas rise" style="animation-delay:.3s">
+      <a class="btn btn-primary" href="#">Start a project <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#">See our work</a>
+    </div>
+    <div class="proof rise" style="animation-delay:.45s">
+      <span><b>6–16 weeks</b><br>from plan to launch</span>
+      <span><b>From $10k</b><br>starting budget</span>
+      <span><b>One team</b><br>design, build, hosting</span>
+    </div>
+  </div>
+
+  <svg class="bridge" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="br" gradientUnits="userSpaceOnUse" x1="1300" y1="0" x2="1000" y2="500"><stop offset="0" stop-color="#90243B" stop-opacity="0"/><stop offset=".4" stop-color="#90243B"/><stop offset="1" stop-color="#C2546C"/></linearGradient></defs>
+    <path pathLength="1" d="M 1480 60 C 1300 120, 1180 260, 1120 470" stroke="url(#br)" stroke-width="40"/>
+  </svg>
+</section>
+
+<section class="next">
+  <div class="wrap">
+    <h2>Three ways we help businesses grow online</h2>
+    <div class="services">
+      <article class="svc"><span class="n">Web applications</span><h3>Portals, dashboards and internal tools</h3><p>Software your team or your customers log in to, built around how you work.</p><svg viewBox="0 0 100 100"><path d="M10 90 C 20 40, 60 20, 95 10" stroke="#90243B" stroke-width="16" fill="none" stroke-linecap="round" opacity=".18"/></svg></article>
+      <article class="svc"><span class="n">E-commerce</span><h3>Online stores that sell</h3><p>Fast product pages, simple checkout and payments, on every phone.</p><svg viewBox="0 0 100 100"><path d="M5 60 C 30 70, 70 40, 90 5" stroke="#90243B" stroke-width="16" fill="none" stroke-linecap="round" opacity=".18"/></svg></article>
+      <article class="svc"><span class="n">Custom platforms</span><h3>Systems built for scale</h3><p>Several user roles, integrations with your tools and a back end of their own.</p><svg viewBox="0 0 100 100"><path d="M20 95 C 25 50, 50 30, 95 25" stroke="#90243B" stroke-width="16" fill="none" stroke-linecap="round" opacity=".18"/></svg></article>
+    </div>
+  </div>
+</section>
+</body>
+</html>

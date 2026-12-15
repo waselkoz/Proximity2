@@ -1,50 +1,118 @@
 @import "tailwindcss";
 
 @theme inline {
+  /* Brand */
+  --color-crimson: #90243B;
+  --color-crimson-dark: #741C2F;
+  --color-crimson-light: #C2546C;
+  --color-crimson-soft: #F7EBEE;
+
+  /* Neutrals */
+  --color-ink: #0A0A0A;
+  --color-night: #111012;
+  --color-panel: #18161A;
+  --color-body: #55525B;
+  --color-mist: #F5F5F6;
+  --color-line: #E8E7EA;
+
+  /* kept for older class names */
   --color-brand-black: #0A0A0A;
   --color-brand-white: #FFFFFF;
   --color-brand-crimson: #90243B;
 
-  --color-background: var(--color-brand-white);
-  --color-foreground: var(--color-brand-black);
-  
-  --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-background: #FFFFFF;
+  --color-foreground: var(--color-ink);
 
-  --animate-shutter-up: shutterUp 1.5s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-  --animate-shutter-down: shutterDown 1.5s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-  --animate-spin-slow: spinSlow 60s linear infinite;
-  --animate-scan: scan 3s ease-in-out infinite;
-  --animate-marquee: marquee 20s linear infinite;
+  --font-sans: var(--font-instrument), system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  @keyframes shutterUp {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-100%); }
+  --animate-rise: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-grow: grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
   }
-  @keyframes shutterDown {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(100%); }
-  }
-  @keyframes scan {
-    0% { top: -5%; }
-    50% { top: 105%; }
-    100% { top: -5%; }
-  }
-  @keyframes spinSlow {
-    0% { transform: translate(-50%, -50%) rotate(0deg); }
-    100% { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-  @keyframes marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
+  @keyframes grow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
   }
 }
 
+@utility font-display {
+  font-stretch: 88%;
+  font-weight: 600;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-12px); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes ping-soft {
+  70% { box-shadow: 0 0 0 8px rgba(194, 84, 108, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(194, 84, 108, 0); }
+}
+/* a real site scrolling inside a phone; --to is how far (percent of the page height) */
+@keyframes site-scroll {
+  0%, 6% { transform: translateY(0); }
+  94%, 100% { transform: translateY(var(--to, -70%)); }
+}
+/* columns of the work wall; each column holds its list twice, so -50% loops seamlessly */
+@keyframes wall-up {
+  to { transform: translateY(-50%); }
+}
+@keyframes wall-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+/* Fine film grain over a section background. Sits under the content (z-index -1 inside an isolated box). */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: var(--grain, 0.12);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px;
+  }
+}
+
+/* Section reveal (see components/Reveal.tsx) */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(0.22, 1, 0.36, 1), transform .8s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.is-in { opacity: 1; transform: none; }
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-crimson-light);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

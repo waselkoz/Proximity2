@@ -1,0 +1,672 @@
+"use client";
+
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { ArrowRight, Check } from "lucide-react";
+import { SiNextdotjs, SiReact, SiNodedotjs, SiPostgresql, SiRedis, SiDocker, SiCloudflare } from "react-icons/si";
+import { FaAws } from "react-icons/fa";
+import { useState, useRef } from "react";
+import { submitInquiry } from "../utils/submitInquiry";
+import Image from "next/image";
+
+// Audio Fallbacks
+const playMechanicalClick = () => {
+  if (typeof window !== 'undefined') {
+    import('../utils/audio').then(m => m.playMechanicalClick?.()).catch(e => console.log(e));
+  }
+};
+
+const playHoverTick = () => {
+  if (typeof window !== 'undefined') {
+    import('../utils/audio').then(m => m.playHoverTick?.()).catch(e => console.log(e));
+  }
+};
+
+const steps = [
+  { num: "01", title: "SYSTEM AUDIT", desc: "Each software needs a designed structure to ensure fast responsiveness of the system without enduring any failure." },
+  { num: "02", title: "CORE ASSEMBLY", desc: "We dive deep into the idea to find the most suitable way to assemble every piece brick by brick." },
+  { num: "03", title: "STRESS TEST", desc: "Ensuring a software that never crashes is the top notch priority. From load balancing to caching, every request matters." },
+  { num: "04", title: "DEPLOYMENT", desc: "The final step of everything where the data is ensured in the cloud and now it can be accessed." }
+];
+
+const techStack = [
+  { name: "Next.js", icon: SiNextdotjs, color: "hover:text-white" },
+  { name: "React", icon: SiReact, color: "hover:text-[#61DAFB]" },
+  { name: "Node.js", icon: SiNodedotjs, color: "hover:text-[#339933]" },
+  { name: "PostgreSQL", icon: SiPostgresql, color: "hover:text-[#4169E1]" },
+  { name: "Redis", icon: SiRedis, color: "hover:text-[#DC382D]" },
+  { name: "Docker", icon: SiDocker, color: "hover:text-[#2496ED]" },
+  { name: "AWS", icon: FaAws, color: "hover:text-[#FF9900]" },
+  { name: "Cloudflare", icon: SiCloudflare, color: "hover:text-[#F38020]" },
+];
+
+const FilmCard = ({ step, index, progress }: { step: any, index: number, progress: any }) => {
+   const target = index / 3;
+   
+   // Use function-based transforms to completely bypass WAAPI array mapping crashes
+   const scale = useTransform(progress, (v: number) => {
+      const distance = Math.abs(v - target);
+      const normalized = Math.min(distance / 0.35, 1);
+      return 1 - (normalized * 0.25);
+   });
+   
+   const opacity = useTransform(progress, (v: number) => {
+      const distance = Math.abs(v - target);
+      const normalized = Math.min(distance / 0.35, 1);
+      return 1 - (normalized * 0.85);
+   });
+
+   const stepImage = index === 0 
+      ? "/digital-compliance-risk-management-system-with-central-audit-checklist_1155868-17947.jpg" 
+      : index === 1 
+      ? "/flat-illustration-content-management-system_23-2148815112.avif"
+      : index === 2 
+      ? "/images (5).jpeg" 
+      : "/c5dc3ae0-8b56-4958-94f8-9d5b933ecf30_24-03+What+is+a+software+deployment+(1).avif";
+
+   return (
+      <div className="w-screen h-full flex items-center justify-center p-8 shrink-0">
+         <motion.div 
+            style={{ scale, opacity }} 
+            className="w-full max-w-[75vw] h-[75vh] bg-[#050505] border border-white/10 rounded-2xl flex flex-col lg:flex-row overflow-hidden relative"
+         >
+            {/* Left: Image */}
+            <div className="w-full lg:w-1/2 h-full relative overflow-hidden bg-black">
+               <Image src={stepImage} alt={step.title} fill sizes="40vw" className="object-cover opacity-60" />
+               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#050505]" />
+               {/* Massive Watermark */}
+               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15rem] xl:text-[20rem] font-black text-white/5 pointer-events-none select-none">
+                  {step.num}
+               </div>
+            </div>
+            
+            {/* Right: Content */}
+            <div className="w-full lg:w-1/2 h-full flex flex-col justify-center p-12 xl:p-24 bg-[#050505] relative z-10 border-l border-white/5">
+               <div className="flex items-center gap-4 mb-8">
+                  <div className="w-8 h-[2px] bg-[#90243B]"></div>
+                  <span className="text-[#90243B] font-mono text-xs tracking-widest uppercase font-bold">
+                     STEP {step.num}
+                  </span>
+               </div>
+               
+               <h3 className="text-5xl xl:text-[4.5rem] font-black tracking-tighter text-white mb-8 leading-[0.9]">
+                  {step.title}
+               </h3>
+               
+               <p className="text-lg xl:text-2xl text-white/70 leading-relaxed font-light max-w-xl">
+                  {step.desc}
+               </p>
+               
+               {/* Elegant corner accent */}
+               <div className="absolute bottom-12 right-12 text-white/10 font-mono text-sm tracking-widest">
+                  {index + 1} / 4
+               </div>
+            </div>
+         </motion.div>
+      </div>
+   );
+};
+
+const projectTypes = [
+  { id: "web_app", label: "Web Application", baseTimeline: "6-8 Weeks", basePrice: "$10k+" },
+  { id: "ecommerce", label: "E-Commerce System", baseTimeline: "8-12 Weeks", basePrice: "$15k+" },
+  { id: "platform", label: "Custom Platform", baseTimeline: "12-16 Weeks", basePrice: "$25k+" },
+];
+
+const featuresList = [
+  { id: "auth", label: "Authentication" },
+  { id: "cms", label: "Custom CMS" },
+  { id: "payments", label: "Payment Gateway" },
+  { id: "3d", label: "WebGL Motion" },
+];
+
+export default function SoftwareEngineering() {
+  const [selectedType, setSelectedType] = useState(projectTypes[0]);
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [email, setEmail] = useState("");
+  const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+
+  const horizontalScrollRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: horizontalProgress } = useScroll({ target: horizontalScrollRef });
+  const x = useTransform(horizontalProgress, [0, 1], ["0%", "-75%"]);
+
+  const { scrollYProgress } = useScroll();
+  const yImage = useTransform(scrollYProgress, [0, 1], [-300, 0]);
+
+  const toggleFeature = (id: string) => {
+    playMechanicalClick();
+    setSelectedFeatures(prev => 
+      prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
+    );
+  };
+
+  const handleSubmit = async () => {
+    if (!email) return;
+    playMechanicalClick();
+    setFormStatus("submitting");
+    
+    try {
+        const featureNames = selectedFeatures.map(id => featuresList.find(f => f.id === id)?.label).join(", ");
+        await submitInquiry({
+            email: email,
+            service: `Software: ${selectedType.label}`,
+            details: `Features: ${featureNames || "None"}\nBase Price: ${selectedType.basePrice}`
+        });
+        setFormStatus("success");
+        setEmail("");
+        setSelectedFeatures([]);
+        setSelectedType(projectTypes[0]);
+        setTimeout(() => setFormStatus("idle"), 4000);
+    } catch (error) {
+        setFormStatus("error");
+        setTimeout(() => setFormStatus("idle"), 3000);
+    }
+  };
+
+  return (
+    <div className="bg-[#0A0A0A] text-white selection:bg-[#90243B] selection:text-white font-sans min-h-screen overflow-x-clip">
+      
+      {/* Background Cinematic Image (Parallax) */}
+      {/* grayscale sits on the image, not the fixed wrapper, so the filter isn't recomputed on every scroll frame */}
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-20">
+        <motion.div style={{ y: yImage, height: "calc(100vh + 300px)" }} className="w-full relative will-change-transform">
+           <Image
+              src="/ui_design_system.jpg"
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover grayscale"
+           />
+        </motion.div>
+      </div>
+
+      {/* 1. HERO: CINEMATIC BRUTALISM */}
+      <section className="relative w-full min-h-screen flex items-center z-10 pt-32 sm:pt-40 pb-16">
+         {/* The Massive Crimson Pillar */}
+         <div className="absolute top-0 left-0 w-1/4 md:w-1/3 h-full bg-[#90243B] z-0 hidden sm:block"></div>
+
+         <div className="w-full max-w-[1800px] mx-auto px-8 sm:px-16 flex flex-col relative z-10 mt-16 sm:mt-0">
+            <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold mb-12 text-[#90243B] sm:text-[#0A0A0A]">
+               PROXIMITY SOFTWARE
+            </div>
+
+            <h1 className="text-[clamp(4rem,10vw,12rem)] font-black uppercase tracking-tighter leading-[0.85] mb-8 max-w-5xl">
+               <span className="block">A PIECE OF</span>
+               <span className="block">SOFTWARE</span>
+               <span className="block text-[#90243B] sm:text-white">THAT MATTERS.</span>
+            </h1>
+
+            <p className="text-xl md:text-3xl font-black uppercase tracking-tight max-w-3xl text-white/90">
+               END-TO-END SOFTWARE ENGINEERING.<br/>
+               FORTIFIED SYSTEMS.
+            </p>
+
+            <motion.button 
+               whileHover={{ scale: 1.05 }}
+               whileTap={{ scale: 0.95 }}
+               onClick={() => { playMechanicalClick(); document.getElementById('configurator')?.scrollIntoView({ behavior: 'smooth' }); }}
+               onMouseEnter={playHoverTick}
+               className="mt-16 bg-[#90243B] text-white px-12 py-6 font-black uppercase tracking-widest text-2xl w-fit flex items-center gap-4 hover:bg-white hover:text-[#90243B] transition-colors"
+            >
+               START A PROJECT <ArrowRight size={28} />
+            </motion.button>
+         </div>
+      </section>
+
+      {/* 1.5 PROMISE & CHAT MOCKUP */}
+      <section className="relative w-full py-32 z-10 bg-[#0A0A0A] border-t-8 border-white/10 overflow-hidden">
+         
+         {/* Desktop Slanted Background */}
+         <div 
+            className="hidden lg:block absolute top-0 right-0 w-full h-full z-0 pointer-events-none overflow-hidden shadow-2xl"
+            style={{ clipPath: 'polygon(60% 0, 100% 0, 100% 100%, 50% 100%)' }}
+         >
+            <Image 
+               src="/photo-1614741118887-7a4ee193a5fa.avif" 
+               alt="Background Texture" 
+               fill 
+               className="object-cover opacity-80" 
+            />
+            <div className="absolute inset-0 bg-black/50" />
+            
+            {/* Engineering Dot-Matrix Grid */}
+            <div className="absolute inset-0 opacity-[0.15]" style={{ backgroundImage: 'radial-gradient(#ffffff 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
+            
+            {/* Massive Watermark Typography */}
+            <div className="absolute top-1/2 left-[70%] -translate-x-1/2 -translate-y-1/2 -rotate-[15deg] whitespace-nowrap opacity-10">
+               <span className="text-[18rem] font-black uppercase tracking-tighter text-white leading-[0.85] block">SYSTEM</span>
+               <span className="text-[18rem] font-black uppercase tracking-tighter text-white leading-[0.85] block ml-32">CORE_</span>
+            </div>
+         </div>
+
+         {/* Mobile Background */}
+         <div 
+            className="block lg:hidden absolute bottom-0 left-0 w-full h-[65%] z-0 pointer-events-none overflow-hidden shadow-2xl border-t border-white/10"
+            style={{ clipPath: 'polygon(0 10%, 100% 0, 100% 100%, 0 100%)' }}
+         >
+            <Image 
+               src="/photo-1614741118887-7a4ee193a5fa.avif" 
+               alt="Background Texture" 
+               fill 
+               className="object-cover opacity-80" 
+            />
+            <div className="absolute inset-0 bg-black/50" />
+            
+            {/* Engineering Dot-Matrix Grid */}
+            <div className="absolute inset-0 opacity-[0.15]" style={{ backgroundImage: 'radial-gradient(#ffffff 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
+         </div>
+
+         <div className="max-w-[1800px] mx-auto px-8 sm:px-16 flex flex-col lg:flex-row items-center justify-between gap-16 relative z-10">
+            
+            {/* The Promise */}
+            <div className="w-full lg:w-1/2">
+               <h2 className="text-[clamp(3.5rem,6vw,7rem)] font-black uppercase tracking-tighter leading-[0.9] text-white mb-6">
+                  HERE AT <br/>
+                  PROXIMITY WE <br/>
+                  DELIVER YOUR <br/>
+                  IDEA <span className="text-[#90243B]">EXACTLY</span> <br/>
+                  HOW <span className="text-[#90243B]">YOU</span> LIKE IT.
+               </h2>
+               <div className="w-32 h-2 bg-white mb-10"></div>
+               <p className="font-mono text-sm sm:text-base text-white/60 uppercase tracking-widest leading-loose max-w-lg">
+                  No compromises. No generic templates. We engineer bespoke digital architecture tailored to your precise vision.
+               </p>
+            </div>
+
+            {/* The Chat Mockup (Instagram Style) */}
+            <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
+               <div className="w-full max-w-sm bg-[#0A0A0A] border border-white/10 rounded-3xl flex flex-col font-sans relative overflow-hidden">
+                  
+                  {/* Instagram-style Header */}
+                  <div className="flex items-center justify-center border-b border-white/10 p-4 bg-[#0A0A0A]">
+                     <Image src="/Logo_crimson.png" alt="Proximity Logo" width={120} height={35} className="object-contain" />
+                  </div>
+
+                  {/* Chat Area */}
+                  <div className="flex flex-col gap-4 p-4 pb-8 h-[350px] overflow-y-auto">
+                     <div className="text-center text-white/30 text-[10px] font-bold uppercase tracking-widest my-2">Today 9:41 AM</div>
+                     
+                     {/* Client Message 1 */}
+                     <motion.div 
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4 }}
+                        className="flex items-end gap-2 max-w-[85%]"
+                     >
+                        <div className="w-6 h-6 rounded-full bg-white/10 flex-shrink-0"></div>
+                        <div className="bg-[#1A1A1A] text-white p-3 rounded-2xl rounded-bl-none text-sm leading-relaxed border border-white/5">
+                           Can you add the new WebGL feature we discussed?
+                        </div>
+                     </motion.div>
+
+                     {/* Proximity Message 1 */}
+                     <motion.div 
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: 0.6 }}
+                        className="flex items-end gap-2 max-w-[85%] self-end"
+                     >
+                        <div className="bg-[#90243B] text-white p-3 rounded-2xl rounded-br-none text-sm leading-relaxed border border-[#90243B]">
+                           We are already working on it. Pushing the physics update now.
+                        </div>
+                        <div className="w-6 h-6 rounded-full bg-black border border-[#90243B] flex-shrink-0 flex items-center justify-center overflow-hidden">
+                           <Image src="/Logo_crimson.png" alt="Proximity" width={16} height={16} className="object-cover" />
+                        </div>
+                     </motion.div>
+
+                     {/* Client Message 2 */}
+                     <motion.div 
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: 1.2 }}
+                        className="flex items-end gap-2 max-w-[85%]"
+                     >
+                        <div className="w-6 h-6 rounded-full bg-white/10 flex-shrink-0"></div>
+                        <div className="bg-[#1A1A1A] text-white p-3 rounded-2xl rounded-bl-none text-sm leading-relaxed border border-white/5">
+                           Looks incredible. Can we change the color here?
+                        </div>
+                     </motion.div>
+
+                     {/* Proximity Message 2 */}
+                     <motion.div 
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: 1.8 }}
+                        className="flex items-end gap-2 max-w-[85%] self-end"
+                     >
+                        <div className="bg-[#90243B] text-white p-3 rounded-2xl rounded-br-none text-sm leading-relaxed border border-[#90243B]">
+                           Sure, applying the exact hex code. We will send you a secure link once it's deployed.
+                        </div>
+                        <div className="w-6 h-6 rounded-full bg-black border border-[#90243B] flex-shrink-0 flex items-center justify-center overflow-hidden">
+                           <Image src="/Logo_crimson.png" alt="Proximity" width={16} height={16} className="object-cover" />
+                        </div>
+                     </motion.div>
+                  </div>
+               </div>
+            </div>
+
+         </div>
+      </section>
+
+      {/* 2. OPERATIONAL PROTOCOL - THE MORPHING MONOLITH */}
+      {/* Shared anchor: the mobile and desktop versions below are each hidden on the other breakpoint */}
+      <div id="process" />
+      {/* Mobile Fallback: Editorial Stack */}
+      <div className="block lg:hidden relative w-full bg-[#050505] py-24 border-y-8 border-[#90243B]">
+         {/* Cinematic Background & Grid */}
+         <div className="absolute inset-0 z-0 pointer-events-none">
+            <div className="absolute inset-0 opacity-20">
+               <Image src="/desktop-source-code-and-technology-background-developer-or-programer-with-coding-and-programming-wallpaper-by-computer-language-and-source-code-com-PF3NWT.jpg" alt="Source Code Matrix" fill className="object-cover" />
+            </div>
+            {/* Subtle Engineering Grid */}
+            <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)', backgroundSize: '80px 80px' }}></div>
+         </div>
+
+         <div className="relative z-10 px-6 mb-16 flex items-center gap-4">
+            <div className="w-12 h-[2px] bg-[#90243B]"></div>
+            <div className="font-mono text-xs text-[#90243B] uppercase tracking-[0.4em] font-bold">
+               OUR METHODOLOGY
+            </div>
+         </div>
+         
+         <div className="relative z-10 flex flex-col gap-12 px-6">
+            {steps.map((step, i) => {
+               const stepImage = i === 0 
+                  ? "/digital-compliance-risk-management-system-with-central-audit-checklist_1155868-17947.jpg" 
+                  : i === 1 
+                  ? "/flat-illustration-content-management-system_23-2148815112.avif"
+                  : i === 2 
+                  ? "/images (5).jpeg" 
+                  : "/c5dc3ae0-8b56-4958-94f8-9d5b933ecf30_24-03+What+is+a+software+deployment+(1).avif";
+
+               return (
+                  <div key={i} className="flex flex-col bg-[#0A0A0A] border border-white/5 shadow-2xl relative">
+                     {/* Image Half */}
+                     <div className="w-full h-64 relative overflow-hidden bg-black border-b border-white/5">
+                        <Image src={stepImage} alt={step.title} fill className="object-cover opacity-60" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] to-transparent opacity-80" />
+                        <div className="absolute -bottom-4 right-0 text-[10rem] font-black text-white/5 leading-none select-none pointer-events-none">
+                           {step.num}
+                        </div>
+                     </div>
+                     
+                     {/* Content Half */}
+                     <div className="flex flex-col p-8 relative z-10">
+                        <div className="flex items-center gap-4 mb-6">
+                           <div className="w-6 h-[2px] bg-[#90243B]"></div>
+                           <span className="text-[#90243B] font-mono text-[10px] tracking-widest uppercase font-bold">
+                              STEP {step.num}
+                           </span>
+                        </div>
+                        
+                        <h3 className="text-4xl font-black tracking-tighter text-white mb-6 leading-none">
+                           {step.title}
+                        </h3>
+                        
+                        <p className="text-base text-white/70 leading-relaxed font-light">
+                           {step.desc}
+                        </p>
+
+                        {/* Elegant corner accent */}
+                        <div className="absolute bottom-6 right-6 text-white/10 font-mono text-[10px] tracking-widest">
+                           {i + 1} / {steps.length}
+                        </div>
+                     </div>
+                  </div>
+               );
+            })}
+         </div>
+      </div>
+
+      {/* Desktop Cinematic Film Strip */}
+      <section ref={horizontalScrollRef} className="hidden lg:block relative h-[400vh] bg-[#0A0A0A] z-10">
+         <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#0A0A0A] flex items-center border-y-8 border-[#90243B]">
+            
+            {/* Cinematic Background & Grid */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+               <div className="absolute inset-0 opacity-20">
+                  <Image src="/desktop-source-code-and-technology-background-developer-or-programer-with-coding-and-programming-wallpaper-by-computer-language-and-source-code-com-PF3NWT.jpg" alt="Source Code Matrix" fill className="object-cover" />
+               </div>
+               {/* Subtle Engineering Grid */}
+               <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)', backgroundSize: '80px 80px' }}></div>
+            </div>
+            
+            <div className="absolute top-16 left-16 z-30 font-mono text-xs text-white uppercase tracking-[0.4em] font-bold bg-[#0A0A0A] px-4 py-2 border border-white/10">
+               OUR METHODOLOGY
+            </div>
+
+            {/* Horizontal Track with Film Cards */}
+            <motion.div style={{ x }} className="flex relative z-20 h-full w-[400vw]">
+               {steps.map((step, i) => (
+                  <FilmCard key={i} step={step} index={i} progress={horizontalProgress} />
+               ))}
+            </motion.div>
+
+            {/* Minimalist Progress Scrubber */}
+            <div className="absolute bottom-12 left-1/2 -translate-x-1/2 w-[40vw] max-w-xl h-[2px] bg-white/10 z-30 overflow-hidden">
+               <motion.div 
+                  style={{ scaleX: horizontalProgress, transformOrigin: "left" }} 
+                  className="h-full bg-[#90243B] w-full"
+               />
+            </div>
+         </div>
+      </section>
+
+      {/* 3. CINEMATIC TECH STACK */}
+      <section id="stack" className="relative w-full py-40 z-10">
+         <div className="max-w-[1800px] mx-auto px-8 sm:px-16">
+             <div className="font-mono text-xs text-center text-[#90243B] uppercase tracking-[0.4em] font-bold mb-24">
+               TECHNOLOGIES
+            </div>
+             
+             <div className="grid grid-cols-2 md:grid-cols-4 gap-16 sm:gap-24">
+                 {techStack.map((tech, i) => (
+                    <motion.div 
+                       key={i} 
+                       initial={{ opacity: 0, y: 20 }}
+                       whileInView={{ opacity: 0.5, y: 0 }}
+                       whileHover={{ opacity: 1, scale: 1.1, color: "#90243B" }}
+                       viewport={{ once: true }}
+                       transition={{ duration: 0.5, delay: i * 0.1 }}
+                       onMouseEnter={playHoverTick}
+                       className="flex flex-col items-center gap-6 cursor-crosshair"
+                    >
+                       <tech.icon className="w-16 h-16 sm:w-24 sm:h-24" />
+                       <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] font-bold">{tech.name}</span>
+                    </motion.div>
+                 ))}
+             </div>
+         </div>
+      </section>
+
+      {/* 4. CONFIGURATOR: DARK VISIBILITY */}
+      <section id="configurator" className="relative w-full py-40 px-8 sm:px-16 z-10 bg-[#0A0A0A] border-t-8 border-white">
+         <div className="max-w-[1800px] mx-auto flex flex-col lg:flex-row gap-20 lg:gap-32">
+            
+            {/* Form Side */}
+            <div className="w-full lg:w-1/2">
+               <h2 className="text-[clamp(4rem,8vw,8rem)] font-black uppercase tracking-tighter leading-[0.8] mb-20 text-white">
+                  START A<br/>
+                  <span className="text-[#90243B]">PROJECT.</span>
+               </h2>
+
+               <div className="flex flex-col gap-16">
+                  {/* Select Architecture */}
+                  <div>
+                     <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold mb-8 text-[#90243B]">01. CHOOSE SERVICE</div>
+                     <div className="flex flex-col gap-4">
+                        {projectTypes.map(type => (
+                           <div 
+                              key={type.id}
+                              onClick={() => { playMechanicalClick(); setSelectedType(type); }}
+                              onMouseEnter={playHoverTick}
+                              className="group flex items-center justify-between cursor-pointer border-l-4 border-[#0A0A0A] pl-6 py-4 hover:border-white transition-colors relative"
+                           >
+                              <span className={`text-2xl sm:text-4xl font-black uppercase tracking-tighter transition-colors ${selectedType.id === type.id ? 'text-white' : 'text-white/30 group-hover:text-white/60'}`}>
+                                 {type.label}
+                              </span>
+                              {selectedType.id === type.id && (
+                                 <motion.div 
+                                    layoutId="activeIndicator"
+                                    className="absolute -left-1 w-1 h-full bg-[#90243B]"
+                                 />
+                              )}
+                           </div>
+                        ))}
+                     </div>
+                  </div>
+
+                  {/* Select Modules */}
+                  <div>
+                     <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold mb-8 text-[#90243B]">02. ADDITIONAL FEATURES</div>
+                     <div className="flex flex-wrap gap-4">
+                        {featuresList.map(feature => {
+                           const isSelected = selectedFeatures.includes(feature.id);
+                           return (
+                              <button
+                                 key={feature.id}
+                                 onClick={() => toggleFeature(feature.id)}
+                                 onMouseEnter={playHoverTick}
+                                 className={`px-8 py-4 border-2 font-mono text-xs uppercase tracking-[0.2em] font-bold transition-all ${isSelected ? 'border-[#90243B] bg-[#90243B] text-white' : 'border-white/20 bg-transparent text-white hover:border-white'}`}
+                              >
+                                 {feature.label}
+                              </button>
+                           );
+                        })}
+                     </div>
+                  </div>
+
+                  {/* Input */}
+                  <div>
+                     <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold mb-8 text-[#90243B]">03. YOUR DETAILS</div>
+                     <div className="flex flex-col sm:flex-row gap-4">
+                        <input 
+                           type="email" 
+                           value={email}
+                           onChange={(e) => setEmail(e.target.value)}
+                           placeholder="ENTER EMAIL ADDRESS" 
+                           className="w-full sm:w-2/3 bg-transparent border-2 border-white/20 p-6 font-black uppercase tracking-widest text-xl text-white outline-none placeholder:text-white/30 focus:border-[#90243B] focus:bg-[#90243B]/5 transition-all" 
+                        />
+                        <button 
+                           onClick={handleSubmit} 
+                           disabled={formStatus === "submitting" || formStatus === "success"}
+                           className="w-full sm:w-1/3 flex items-center justify-center gap-4 bg-white text-[#0A0A0A] border-2 border-white p-6 font-black uppercase tracking-widest text-xl hover:bg-[#90243B] hover:text-white hover:border-[#90243B] transition-colors disabled:opacity-50"
+                        >
+                           <span>
+                              {formStatus === "idle" && "SUBMIT"}
+                              {formStatus === "submitting" && "SENDING..."}
+                              {formStatus === "success" && "SENT"}
+                              {formStatus === "error" && "FAILED"}
+                           </span>
+                        </button>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* Receipt Side (Massive Visibility) */}
+            <div className="w-full lg:w-1/2 pt-0 lg:pt-32">
+               {formStatus !== "success" ? (
+                  <motion.div layout className="sticky top-32 flex flex-col gap-12 bg-[#111111] border-t-8 border-[#90243B] p-12 sm:p-16 shadow-2xl">
+                     <motion.div layout>
+                        <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold text-white/40 mb-4">ARCHITECTURE SCOPE</div>
+                        <AnimatePresence mode="wait">
+                           <motion.div 
+                              key={selectedType.id}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -10 }}
+                              className="text-4xl sm:text-5xl font-black uppercase tracking-tighter text-white"
+                           >
+                              {selectedType.label}
+                           </motion.div>
+                        </AnimatePresence>
+                     </motion.div>
+
+                     <motion.div layout>
+                        <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold text-white/40 mb-4">INCLUDED MODULES</div>
+                        <AnimatePresence mode="popLayout">
+                           {selectedFeatures.length === 0 ? (
+                              <motion.div 
+                                 key="none"
+                                 initial={{ opacity: 0 }}
+                                 animate={{ opacity: 1 }}
+                                 exit={{ opacity: 0 }}
+                                 className="text-2xl font-black uppercase tracking-tighter text-white/30"
+                              >
+                                 NO EXTRA MODULES
+                              </motion.div>
+                           ) : (
+                              <div className="flex flex-col gap-3">
+                                 {selectedFeatures.map(fId => (
+                                    <motion.div 
+                                       key={fId} 
+                                       layout
+                                       initial={{ opacity: 0, x: -20 }}
+                                       animate={{ opacity: 1, x: 0 }}
+                                       exit={{ opacity: 0, x: 20 }}
+                                       className="text-xl sm:text-2xl font-black uppercase tracking-tighter text-[#90243B]"
+                                    >
+                                       + {featuresList.find(f => f.id === fId)?.label}
+                                    </motion.div>
+                                 ))}
+                              </div>
+                           )}
+                        </AnimatePresence>
+                     </motion.div>
+
+                     <motion.div layout className="pt-12 border-t border-white/10">
+                        <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold text-white/40 mb-4">ESTIMATED INVESTMENT</div>
+                        <AnimatePresence mode="wait">
+                           <motion.div 
+                              key={selectedType.basePrice}
+                              initial={{ opacity: 0, scale: 0.95 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 1.05 }}
+                              className="text-[clamp(4rem,6vw,8rem)] font-black uppercase tracking-tighter leading-none text-white origin-left"
+                           >
+                              {selectedType.basePrice}
+                           </motion.div>
+                        </AnimatePresence>
+                        <motion.div layout className="font-mono text-xs uppercase tracking-[0.3em] font-bold text-[#90243B] mt-6">EST. TIMELINE: {selectedType.baseTimeline}</motion.div>
+                     </motion.div>
+                  </motion.div>
+               ) : (
+                  <div className="flex flex-col items-center justify-center h-full bg-[#111111] border-t-8 border-white p-16 text-center shadow-2xl">
+                     <div className="text-[8rem] text-white mb-8 leading-none"><Check size={100} strokeWidth={2} /></div>
+                     <h3 className="text-5xl sm:text-7xl font-black uppercase tracking-tighter leading-[0.8] mb-8 text-white">INQUIRY<br/>RECEIVED.</h3>
+                     <p className="font-mono text-sm font-bold uppercase tracking-[0.2em] text-[#90243B]">
+                        Our team will contact you shortly to discuss your project.
+                     </p>
+                  </div>
+               )}
+            </div>
+
+         </div>
+      </section>
+
+      {/* 5. FOOTER / CONTACT */}
+      <footer id="contact" className="relative z-10 w-full bg-[#0A0A0A] border-t border-[#1F1F1F] px-8 sm:px-16 py-16 sm:py-24">
+         <div className="max-w-[1800px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+            <div>
+               <div className="font-mono text-xs uppercase tracking-[0.3em] font-bold mb-6 text-[#90243B]">CONTACT</div>
+               <a
+                  href="mailto:hello@proximity.agency"
+                  className="text-2xl sm:text-5xl break-all sm:break-normal font-black uppercase tracking-tighter text-white border-b-2 border-white/20 hover:border-[#90243B] pb-2 transition-colors"
+               >
+                  hello@proximity.agency
+               </a>
+            </div>
+            <div className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.2em] text-white/40 flex flex-col gap-2 lg:text-right">
+               <span>Based in London, working worldwide</span>
+               <span>&copy; {new Date().getFullYear()} Proximity</span>
+            </div>
+         </div>
+      </footer>
+
+    </div>
+  );
+}

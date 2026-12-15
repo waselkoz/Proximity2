@@ -1,0 +1,55 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap");
+
+:root {
+  --crimson: #90243B;
+  --crimson-dark: #741C2F;
+  --crimson-light: #C2546C;
+  --crimson-soft: #F7EBEE;
+  --night: #0E0C0F;
+  --panel: #18151A;
+  --ink: #0A0A0A;
+  --body: #55525B;
+  --line: #E8E7EA;
+  --mist: #F5F4F6;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; }
+body { font-family: Manrope, system-ui, sans-serif; color: var(--ink); background: #fff; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+
+/* nav */
+.nav { position: absolute; inset: 0 0 auto 0; z-index: 20; }
+.nav .wrap { height: 84px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; letter-spacing: -0.02em; }
+.brand img { width: 34px; height: 33px; }
+.links { display: flex; gap: 36px; font-size: 15px; font-weight: 500; }
+.links a { opacity: .75; transition: opacity .2s; }
+.links a:hover { opacity: 1; }
+.menu-btn { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid currentColor; opacity: .5; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 28px; border-radius: 999px; font-weight: 700; font-size: 16px; transition: background .25s, color .25s, border-color .25s, transform .25s var(--ease); }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--crimson); color: #fff; }
+.btn-primary:hover { background: var(--crimson-dark); }
+.btn-ghost { border: 1.5px solid rgba(255,255,255,.3); color: #fff; }
+.btn-ghost:hover { border-color: #fff; }
+.btn-dark { border: 1.5px solid var(--line); color: var(--ink); }
+.btn-dark:hover { border-color: var(--ink); }
+.btn-sm { height: 44px; padding: 0 22px; font-size: 15px; }
+.arrow { width: 18px; height: 18px; }
+
+/* entrance */
+.rise { opacity: 0; transform: translateY(22px); animation: rise .9s var(--ease) forwards; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+  .wrap { padding: 0 20px; }
+  .links, .nav .btn { display: none; }
+  .menu-btn { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+}
