@@ -17,7 +17,7 @@ type ArtProps = { photoY?: MotionValue<string> };
 
 function Scene({ photo, photoY, focus = "center", children }: { photo: string; photoY?: MotionValue<string>; focus?: string; children: React.ReactNode }) {
   return (
-    <div className="absolute inset-2 isolate overflow-hidden rounded-[20px] [container-type:size] sm:inset-3 sm:rounded-[26px] lg:inset-4 lg:left-0">
+    <div className="absolute inset-2 isolate overflow-hidden rounded-[20px] [container-type:size] sm:inset-3 sm:rounded-[26px] lg:inset-4 lg:start-0">
       {/* taller than the scene so it can drift while the panel is pinned */}
       <motion.div style={photoY ? { y: photoY } : undefined} className={`absolute inset-x-0 -inset-y-[9%] ${photoY ? "will-change-transform" : ""}`}>
         <Image src={photo} alt="" fill placeholder={SHIMMER_DARK} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: focus }} />

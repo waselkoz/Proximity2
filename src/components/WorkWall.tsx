@@ -15,12 +15,14 @@ const COLUMNS: { src: string; w: number; h: number }[][] = [
 
 export default function WorkWall() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [content-visibility:auto]">
+    <div aria-hidden data-loop className="pointer-events-none absolute inset-0 overflow-hidden [content-visibility:auto]">
       <div className="absolute left-1/2 top-1/2 flex w-[150%] gap-3 [transform:translate(-50%,-50%)_rotate(-12deg)] sm:w-[125%] sm:gap-4">
         {COLUMNS.map((col, c) => (
           <div key={c} className={`flex-1 ${c > 2 ? "max-sm:hidden" : ""}`}>
+            {/* will-change: measured, it cuts the main-thread cost of each frame of the drift by about a third */}
             <div
               style={{ animation: `${c % 2 ? "wall-down" : "wall-up"} ${48 + c * 7}s linear infinite` }}
+              className="will-change-transform"
             >
               {[...col, ...col].map((img, n) => (
                 // margin, not gap, so exactly half the list is one full loop

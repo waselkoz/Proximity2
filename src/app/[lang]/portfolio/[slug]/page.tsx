@@ -6,39 +6,48 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { Browser, Phone, ScrollPhone } from "@/components/Devices";
-import { PROJECTS, type Project } from "@/data/projects";
+import { getProjects, type Project } from "@/data/projects";
+import { en } from "@/i18n/en";
+import { fill, homeHash, isLocale, localPath } from "@/i18n/config";
+import { getDict } from "@/i18n/dict";
 
 export const dynamicParams = false; // only the projects below exist; anything else is a 404
 
 export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.id }));
+  return getProjects(en).map((p) => ({ slug: p.id })); // ids are the same in every language
 }
 
-export async function generateMetadata({ params }: PageProps<"/portfolio/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const p = PROJECTS.find((x) => x.id === slug);
-  return p ? { title: `${p.title} case study | Proximity`, description: p.summary } : {};
+export async function generateMetadata({ params }: PageProps<"/[lang]/portfolio/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) return {};
+  const t = getDict(lang);
+  const p = getProjects(t).find((x) => x.id === slug);
+  return p ? { title: fill(t.meta.caseTitle, { title: p.title }), description: p.summary } : {};
 }
 
 const container = "mx-auto max-w-[1320px] px-5 sm:px-8";
 const h2 = "text-[clamp(2.2rem,4.2vw,3.5rem)] font-display leading-[1.02] tracking-[-0.03em]";
 
-export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]">) {
-  const { slug } = await params;
-  const index = PROJECTS.findIndex((p) => p.id === slug);
+export default async function CaseStudy({ params }: PageProps<"/[lang]/portfolio/[slug]">) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const all = getDict(lang);
+  const t = all.study;
+  const projects = getProjects(all);
+  const index = projects.findIndex((p) => p.id === slug);
   if (index < 0) notFound();
-  const p = PROJECTS[index];
-  const next = PROJECTS[(index + 1) % PROJECTS.length];
+  const p = projects[index];
+  const next = projects[(index + 1) % projects.length];
   const host = new URL(p.url).hostname.replace(/^www\./, "");
-  const mobile = { src: p.mobileImage, width: 780, height: 1688, alt: `${p.title} on a phone` };
+  const mobile = { src: p.mobileImage, width: 780, height: 1688, alt: fill(all.portfolio.onPhone, { title: p.title }) };
 
   return (
     <>
       {/* HERO: dark, fading to white behind the devices */}
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0E0C0F_0%,#0E0C0F_58%,#3A1620_72%,#F3E6EA_86%,#FFFFFF_96%)] text-white">
         <div className={`${container} relative pt-32 sm:pt-40`}>
-          <Link href="/portfolio" className="animate-rise inline-flex min-h-12 items-center gap-2 text-[15px] font-medium text-white/60 transition-colors hover:text-white">
-            <ArrowLeft aria-hidden size={17} /> All work
+          <Link href={localPath(lang, "/portfolio")} className="animate-rise inline-flex min-h-12 items-center gap-2 text-[15px] font-medium text-white/60 transition-colors hover:text-white">
+            <ArrowLeft aria-hidden size={17} /> {t.all}
           </Link>
 
           <div className="animate-rise mt-6 flex items-center gap-3 [animation-delay:60ms]">
@@ -53,22 +62,22 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
           </h1>
 
           <div className="animate-rise mt-10 grid gap-8 border-t border-white/12 pt-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_auto] lg:items-end [animation-delay:200ms]">
-            <Meta label="Industry" value={p.industry} />
-            <Meta label="Location" value={p.location} />
-            <Meta label="What we did" value={p.scope.join(", ")} />
+            <Meta label={t.industry} value={p.industry} />
+            <Meta label={t.location} value={p.location} />
+            <Meta label={t.did} value={p.scope.join(all.listSep)} />
             <a
               href={p.url}
               target="_blank"
               rel="noopener noreferrer"
               className="group inline-flex h-13 items-center justify-center gap-2 rounded-full bg-white px-7 font-semibold text-ink transition-colors hover:bg-crimson-soft"
             >
-              Visit {host} <ArrowUpRight aria-hidden size={18} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              {fill(t.visit, { host })} <ArrowUpRight aria-hidden size={18} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </div>
 
           {/* devices */}
           <div className="animate-rise relative mx-auto mt-16 sm:mt-20 max-w-[1120px] pb-10 [animation-delay:320ms]">
-            <Browser shot={{ src: p.image, width: 1440, height: 900, alt: `${p.title} website on a computer` }} host={host} className="w-[88%] sm:w-[84%]" />
+            <Browser shot={{ src: p.image, width: 1440, height: 900, alt: fill(t.onComputer, { title: p.title }) }} host={host} className="w-[88%] sm:w-[84%]" />
             <Phone shot={mobile} sizes="(min-width: 640px) 260px, 30vw" className="absolute bottom-0 right-0 w-[30%] sm:w-[24%] max-w-[260px]" />
           </div>
         </div>
@@ -91,7 +100,7 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
         <div className="grid gap-12 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
-              <h2 className={h2}>What we built</h2>
+              <h2 className={h2}>{t.built}</h2>
               <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-body">{p.summary}</p>
             </div>
           </Reveal>
@@ -99,7 +108,7 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
             {p.features.map((f, n) => (
               <li key={f.title} className="relative border-t border-line pt-7">
                 <Reveal delay={(n % 2) * 90}>
-                  <span aria-hidden className="absolute -top-px left-0 h-[3px] w-12 rounded-full bg-crimson" />
+                  <span aria-hidden className="absolute -top-px start-0 h-[3px] w-12 rounded-full bg-crimson" />
                   <h3 className="text-xl font-bold tracking-[-0.01em]">{f.title}</h3>
                   <p className="mt-2.5 leading-relaxed text-body">{f.desc}</p>
                 </Reveal>
@@ -114,15 +123,13 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
         <div className="relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-night text-white">
           <div className={`${container} grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-2`}>
             <div className="order-2 mx-auto w-full max-w-[320px] lg:order-1">
-              <ScrollPhone shot={p.fullPage} label={`The full ${p.title} home page. Scroll inside to read it.`} />
+              <ScrollPhone shot={p.fullPage} label={fill(t.scrollLabel, { title: p.title })} />
             </div>
             <Reveal className="order-1 lg:order-2">
-              <h2 className={h2}>Scroll the real page</h2>
-              <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-white/65">
-                This is the whole {p.title} home page as it looks on a phone today. Scroll inside the screen to go from top to bottom.
-              </p>
+              <h2 className={h2}>{t.scrollTitle}</h2>
+              <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-white/65">{fill(t.scrollText, { title: p.title })}</p>
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex min-h-12 items-center gap-2 font-semibold text-white transition-colors hover:text-crimson-light">
-                Or open {host} <ArrowUpRight aria-hidden size={18} />
+                {fill(t.open, { host })} <ArrowUpRight aria-hidden size={18} />
               </a>
             </Reveal>
           </div>
@@ -147,8 +154,8 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
       {/* NEXT */}
       <section className={`${container} pb-24 sm:pb-32`}>
         <div className="grid gap-4 lg:grid-cols-3">
-          <Link href={`/portfolio/${next.id}`} className="group relative overflow-hidden rounded-3xl bg-mist p-7 sm:p-10 lg:col-span-2">
-            <span className="text-sm font-semibold text-body">Next project</span>
+          <Link href={localPath(lang, `/portfolio/${next.id}`)} className="group relative overflow-hidden rounded-3xl bg-mist p-7 sm:p-10 lg:col-span-2">
+            <span className="text-sm font-semibold text-body">{t.next}</span>
             <span className="mt-3 flex items-center gap-3">
               <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-line">
                 <Image src={next.logo} alt="" fill sizes="44px" className="object-cover" />
@@ -162,11 +169,11 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
             </div>
           </Link>
           <div className="flex flex-col justify-between rounded-3xl bg-crimson p-7 sm:p-10 text-white">
-            <p className="font-display text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.025em]">Want something like this?</p>
+            <p className="font-display text-[clamp(1.9rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.025em]">{t.wantTitle}</p>
             <div>
-              <p className="mt-6 text-white/75">Tell us what you need in under a minute.</p>
-              <Link href="/#contact" className="mt-6 inline-flex h-13 items-center gap-2 rounded-full bg-white px-7 font-semibold text-ink transition-colors hover:bg-crimson-soft">
-                Start a project <ArrowRight aria-hidden size={18} />
+              <p className="mt-6 text-white/75">{t.wantText}</p>
+              <Link href={homeHash(lang, "contact")} className="mt-6 inline-flex h-13 items-center gap-2 rounded-full bg-white px-7 font-semibold text-ink transition-colors hover:bg-crimson-soft">
+                {t.start} <ArrowRight aria-hidden size={18} />
               </Link>
             </div>
           </div>

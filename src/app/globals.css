@@ -63,6 +63,36 @@
   56% { transform: translate(70.8%, 46.4%); }
   85%, 100% { transform: translate(67.7%, 21.6%); }
 }
+/* Looping layers stop while off screen (data-loop, see PauseLoops) or under the next service panel (data-covered).
+   Off screen, a running CSS animation still costs the main thread a frame per frame. Keep loops out of
+   content-visibility: there Chrome draws every frame on the main thread, even on screen. */
+:is([data-paused], [data-covered]),
+:is([data-paused], [data-covered]) *,
+#contact:focus-within [data-loop] * /* the turning mark holds still while the form is in use */ {
+  animation-play-state: paused !important;
+}
+
+/* Service deck (ServiceStack, data-deck): while the next panel slides over ("near"), the one below sinks back and
+   dims with the scroll; once covered it holds that end state. Browsers without scroll-driven animations just stack. */
+@keyframes deck-sink {
+  to { transform: scale(0.94); }
+}
+@keyframes deck-dim {
+  to { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-deck="near"] > article,
+    [data-deck="near"] .deck-shade {
+      animation: deck-sink linear both;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    [data-deck="near"] .deck-shade { animation-name: deck-dim; }
+    [data-deck="covered"] > article { transform: scale(0.94); }
+    [data-deck="covered"] .deck-shade { opacity: 0.45; }
+  }
+}
+
 /* columns of the work wall; each column holds its list twice, so -50% loops seamlessly */
 @keyframes wall-up {
   to { transform: translateY(-50%); }
@@ -70,24 +100,6 @@
 @keyframes wall-down {
   from { transform: translateY(-50%); }
   to { transform: translateY(0); }
-}
-
-/* Loading skeleton block (app/loading.tsx): a light sweep moves across it. Transform only. */
-@keyframes skeleton-sweep {
-  to { transform: translateX(100%); }
-}
-@utility skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--color-line);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
-    animation: skeleton-sweep 1.3s ease-in-out infinite;
-  }
 }
 
 /* Fine film grain over a section background. Sits under the content (z-index -1 inside an isolated box). */
@@ -105,6 +117,19 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 160px;
   }
+}
+
+/* Arabic pages (font stack set in app/[lang]/layout.tsx). No letter-spacing: it pulls joined Arabic
+   letters apart. Taller lines for the taller Arabic letters. */
+:root:lang(ar) * {
+  letter-spacing: normal !important;
+}
+:root:lang(ar) .font-display {
+  line-height: 1.25 !important;
+}
+/* right to left: arrows point the way the page reads */
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right) {
+  scale: -1 1;
 }
 
 /* Section reveal (see components/Reveal.tsx) */

@@ -20,7 +20,7 @@ export function Browser({ shot, host, sizes = "(min-width: 1024px) 900px, 100vw"
         <span className="h-2.5 w-2.5 rounded-full bg-line" />
         <span className="h-2.5 w-2.5 rounded-full bg-line" />
         <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="ml-3 truncate text-xs text-body/70">{host}</span>
+        <span className="ms-3 truncate text-xs text-body/70">{host}</span>
       </div>
       <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} placeholder={SHIMMER_LIGHT} sizes={sizes} className="h-auto w-full" />
     </div>

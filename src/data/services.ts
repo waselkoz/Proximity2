@@ -1,4 +1,7 @@
 // What Proximity builds. Drives the services panels, the inquiry form and the footer.
+// The words live in src/i18n (serviceText, platforms); this file holds what doesn't change with the language.
+import type { Dict } from "@/i18n/en";
+
 export const PICK_EVENT = "proximity:pick-project";
 
 export type Service = {
@@ -6,93 +9,29 @@ export type Service = {
   label: string;
   line: string;
   inside: { label: string; emoji: string }[]; // emoji: file in public/emoji
-  platforms: string[];
+  platforms: string; // already joined, e.g. "iOS, Android"
 };
 
-export const SERVICES: Service[] = [
-  {
-    id: "mobile",
-    label: "Mobile apps",
-    line: "Apps for iPhone and Android that people keep on their home screen.",
-    inside: [
-      { label: "iPhone and Android", emoji: "mobile-phone" },
-      { label: "Accounts and sign-in", emoji: "key" },
-      { label: "Push notifications", emoji: "bell" },
-      { label: "In-app payments", emoji: "credit-card" },
-      { label: "Works offline", emoji: "airplane" },
-      { label: "App Store and Google Play", emoji: "rocket" },
-    ],
-    platforms: ["iOS", "Android"],
-  },
-  {
-    id: "websites",
-    label: "Websites",
-    line: "Fast company websites that explain what you do and bring in enquiries.",
-    inside: [
-      { label: "Edit pages yourself", emoji: "pencil" },
-      { label: "Arabic, French, English", emoji: "speaking-head" },
-      { label: "Forms and WhatsApp", emoji: "telephone" },
-      { label: "Fast on any phone", emoji: "zap" },
-      { label: "Found on Google", emoji: "magnifier" },
-      { label: "Visitor analytics", emoji: "bar-chart" },
-    ],
-    platforms: ["Web", "Mobile web"],
-  },
-  {
-    id: "ecommerce",
-    label: "Online stores",
-    line: "Stores that are easy to shop on a phone and easy to run from the back office.",
-    inside: [
-      { label: "Search and filters", emoji: "control-knobs" },
-      { label: "Fast checkout", emoji: "cart" },
-      { label: "Card or cash on delivery", emoji: "coin" },
-      { label: "Order tracking", emoji: "truck" },
-      { label: "Stock and promotions", emoji: "label" },
-      { label: "Several languages", emoji: "globe-meridians" },
-    ],
-    platforms: ["Web", "iOS", "Android"],
-  },
-  {
-    id: "webapps",
-    label: "Web apps and portals",
-    line: "Software your customers or your team log in to, built around how you work.",
-    inside: [
-      { label: "Client portals", emoji: "door" },
-      { label: "Bookings and calendars", emoji: "calendar" },
-      { label: "Live dashboards", emoji: "chart-up" },
-      { label: "Roles and permissions", emoji: "shield" },
-      { label: "Connects to your tools", emoji: "plug" },
-      { label: "Secure logins, backups", emoji: "lock" },
-    ],
-    platforms: ["Web", "Tablet"],
-  },
-  {
-    id: "desktop",
-    label: "Desktop apps",
-    line: "Programs for Windows and Mac for work that happens at a desk or a counter.",
-    inside: [
-      { label: "Windows and macOS", emoji: "desktop" },
-      { label: "Works offline, then syncs", emoji: "arrows" },
-      { label: "Printers and scanners", emoji: "printer" },
-      { label: "Updates itself", emoji: "gear" },
-      { label: "Fast with big data", emoji: "racing-car" },
-      { label: "Signed installers", emoji: "package" },
-    ],
-    platforms: ["Windows", "macOS"],
-  },
-  {
-    id: "crm",
-    label: "CRMs and business tools",
-    line: "One place for your clients, sales and paperwork, shaped to your business.",
-    inside: [
-      { label: "Clients and leads", emoji: "busts" },
-      { label: "Drag-and-drop pipeline", emoji: "dividers" },
-      { label: "Quotes and invoices", emoji: "receipt" },
-      { label: "Team tasks", emoji: "clipboard" },
-      { label: "Reports and exports", emoji: "page" },
-      { label: "Spreadsheet import", emoji: "inbox" },
-    ],
-    platforms: ["Web", "iOS", "Android"],
-  },
+type Platform = keyof Dict["platforms"];
+
+// emoji: one per "what's inside" item, in the order of serviceText[id].inside
+const BASE: { id: keyof Dict["serviceText"]; emoji: string[]; platforms: Platform[] }[] = [
+  { id: "mobile", emoji: ["mobile-phone", "key", "bell", "credit-card", "airplane", "rocket"], platforms: ["iOS", "Android"] },
+  { id: "websites", emoji: ["pencil", "speaking-head", "telephone", "zap", "magnifier", "bar-chart"], platforms: ["Web", "Mobile web"] },
+  { id: "ecommerce", emoji: ["control-knobs", "cart", "coin", "truck", "label", "globe-meridians"], platforms: ["Web", "iOS", "Android"] },
+  { id: "webapps", emoji: ["door", "calendar", "chart-up", "shield", "plug", "lock"], platforms: ["Web", "Tablet"] },
+  { id: "desktop", emoji: ["desktop", "arrows", "printer", "gear", "racing-car", "package"], platforms: ["Windows", "macOS"] },
+  { id: "crm", emoji: ["busts", "dividers", "receipt", "clipboard", "page", "inbox"], platforms: ["Web", "iOS", "Android"] },
 ];
 
+export const getServices = (t: Dict): Service[] =>
+  BASE.map(({ id, emoji, platforms }) => {
+    const s = t.serviceText[id];
+    return {
+      id,
+      label: s.label,
+      line: s.line,
+      inside: s.inside.map((label, n) => ({ label, emoji: emoji[n] })),
+      platforms: platforms.map((p) => t.platforms[p]).join(t.listSep),
+    };
+  });

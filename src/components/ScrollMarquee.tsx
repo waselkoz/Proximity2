@@ -14,7 +14,8 @@ export default function ScrollMarquee({ rows }: { rows: [string[], string[]] }) 
   const right = useTransform(scrollYProgress, [0, 1], reduce ? ["-20%", "-20%"] : ["-34%", "-6%"]);
 
   return (
-    <div ref={ref} aria-hidden className="overflow-hidden py-2 font-display text-[clamp(3.4rem,10.5vw,9.5rem)] leading-[1.02] tracking-[-0.045em] select-none">
+    // dir="ltr": the rows slide from a left anchor; in a right-to-left page they would start from the right edge
+    <div ref={ref} aria-hidden dir="ltr" className="overflow-hidden py-2 font-display text-[clamp(3.4rem,10.5vw,9.5rem)] leading-[1.02] tracking-[-0.045em] select-none">
       {rows.map((words, r) => (
         <motion.div key={r} style={{ x: r ? right : left }} className="flex w-max items-center gap-[0.35em] whitespace-nowrap will-change-transform">
           {[...words, ...words, ...words].map((w, n) => (

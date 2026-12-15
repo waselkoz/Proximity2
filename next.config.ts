@@ -21,12 +21,28 @@ const nextConfig: NextConfig = {
     },
   },
   // Only software is offered for now; 307 (not 308) so browsers don't cache it if these pages return.
+  // English has one address, the bare one: /en/... sends visitors there.
   redirects() {
-    return ["/software", "/branding", "/video", "/portfolio/video-editor-demo"].map((source) => ({
-      source,
-      destination: "/",
-      permanent: false,
-    }));
+    return [
+      ...["/software", "/branding", "/video", "/portfolio/video-editor-demo"].map((source) => ({
+        source,
+        destination: "/",
+        permanent: false,
+      })),
+      { source: "/en", destination: "/", permanent: false },
+      { source: "/en/:path*", destination: "/:path*", permanent: false },
+    ];
+  },
+  // Pages live under app/[lang]. English is served at the bare URLs without a redirect hop: the visitor
+  // sees /portfolio while Next renders /en/portfolio. French and Arabic URLs (/fr, /ar/...) need no rewrite.
+  rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        { source: "/portfolio", destination: "/en/portfolio" },
+        { source: "/portfolio/:slug", destination: "/en/portfolio/:slug" },
+      ],
+    };
   },
 };
 
