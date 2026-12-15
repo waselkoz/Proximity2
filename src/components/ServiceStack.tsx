@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { MotionConfig, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import EstimateLink from "@/components/EstimateLink";
@@ -19,22 +19,33 @@ const THEMES: Record<string, { bg: string; dark: boolean; tile: string }> = {
   crm: { bg: "bg-white", dark: false, tile: "bg-mist ring-1 ring-black/5" },
 };
 
+// Scroll-linked effects (deck shrink, photo drift) only on large screens with a mouse. On phones the panels
+// stack with plain CSS sticky, which the browser runs off the main thread, so fast flicks don't flicker.
+const WIDE = "(min-width: 1024px) and (pointer: fine)";
+const subscribe = (cb: () => void) => {
+  const m = window.matchMedia(WIDE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+const useWide = () => useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
+
 export default function ServiceStack() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const wide = useWide();
 
   return (
     <MotionConfig reducedMotion="user">
       <div ref={ref} className="relative">
         {SERVICES.map((s, i) => (
-          <Panel key={s.id} s={s} i={i} progress={scrollYProgress} />
+          <Panel key={s.id} s={s} i={i} progress={scrollYProgress} wide={wide} />
         ))}
       </div>
     </MotionConfig>
   );
 }
 
-function Panel({ s, i, progress }: { s: Service; i: number; progress: MotionValue<number> }) {
+function Panel({ s, i, progress, wide }: { s: Service; i: number; progress: MotionValue<number>; wide: boolean }) {
   const reduce = useReducedMotion();
   const n = SERVICES.length;
   const scale = useTransform(progress, [i / n, 1], [1, reduce ? 1 : 1 - (n - 1 - i) * 0.03]);
@@ -50,8 +61,8 @@ function Panel({ s, i, progress }: { s: Service; i: number; progress: MotionValu
       style={{ top: `calc(5.25rem + ${i * 12}px)` }}
     >
       <motion.article
-        style={{ scale }}
-        className={`grid origin-top overflow-hidden rounded-[28px] sm:rounded-[36px] ${t.bg} ${t.dark ? "text-white" : "text-ink"} h-[calc(100svh-7rem)] max-h-[780px] min-h-[560px] grid-rows-[auto_1fr] lg:grid-cols-[1fr_1.1fr] lg:grid-rows-1 [@media(max-height:700px)]:h-auto`}
+        style={wide ? { scale } : undefined}
+        className={`isolate grid origin-top overflow-hidden rounded-[28px] sm:rounded-[36px] ${t.bg} ${t.dark ? "text-white" : "text-ink"} h-[calc(100svh-7rem)] max-h-[780px] min-h-[560px] grid-rows-[auto_1fr] lg:grid-cols-[1fr_1.1fr] lg:grid-rows-1 [@media(max-height:700px)]:h-auto`}
       >
         <div className="flex flex-col p-6 pb-2 sm:p-10 lg:p-14">
           <div className="flex items-center justify-between gap-4">
@@ -91,7 +102,7 @@ function Panel({ s, i, progress }: { s: Service; i: number; progress: MotionValu
         </div>
 
         <div className="relative min-h-[220px] overflow-hidden [@media(max-height:700px)]:min-h-[300px]">
-          <Art photoY={photoY} />
+          <Art photoY={wide ? photoY : undefined} />
         </div>
       </motion.article>
     </div>

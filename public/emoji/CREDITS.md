@@ -1,4 +1,4 @@
 # Emoji
 
 3D emoji from Microsoft Fluent Emoji, https://github.com/microsoft/fluentui-emoji, MIT License,
-Copyright (c) Microsoft Corporation. Resized to 128px WebP.
+Copyright (c) Microsoft Corporation. Resized to 80px WebP.

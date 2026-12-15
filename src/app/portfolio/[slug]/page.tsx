@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { SHIMMER_LIGHT } from "@/utils/shimmer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -157,7 +158,7 @@ export default async function CaseStudy({ params }: PageProps<"/portfolio/[slug]
             </span>
             <span className="mt-2 block max-w-[48ch] text-body">{next.summary}</span>
             <div className="relative mt-8 -mb-16 sm:-mb-24 overflow-hidden rounded-2xl ring-1 ring-line transition-transform duration-700 ease-out group-hover:-translate-y-2">
-              <Image src={next.image} alt="" width={1440} height={900} sizes="(min-width: 1024px) 840px, 100vw" className="h-auto w-full" />
+              <Image src={next.image} alt="" width={1440} height={900} placeholder={SHIMMER_LIGHT} sizes="(min-width: 1024px) 840px, 100vw" className="h-auto w-full" />
             </div>
           </Link>
           <div className="flex flex-col justify-between rounded-3xl bg-crimson p-7 sm:p-10 text-white">

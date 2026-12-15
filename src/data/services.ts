@@ -96,11 +96,3 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const FEATURES = [
-  { id: "accounts", label: "User accounts and login" },
-  { id: "payments", label: "Online payments" },
-  { id: "admin", label: "Admin dashboard" },
-  { id: "languages", label: "Arabic or several languages" },
-  { id: "notifications", label: "Notifications" },
-  { id: "integrations", label: "Connect to my existing tools" },
-];

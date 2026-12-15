@@ -133,7 +133,7 @@ export default function Home() {
             <h2 className="text-[clamp(2.4rem,4.6vw,3.75rem)] font-display leading-[1.02] tracking-[-0.03em]">Questions, answered</h2>
             <p className="mt-5 max-w-[34ch] text-lg leading-relaxed text-body">
               Something else on your mind? Email{" "}
-              <a href="mailto:hello@proximity.agency" className="font-semibold text-ink underline decoration-crimson/40 underline-offset-4 hover:decoration-crimson">hello@proximity.agency</a>.
+              <a href="mailto:proximitywa@gmail.com" className="font-semibold text-ink underline decoration-crimson/40 underline-offset-4 hover:decoration-crimson">proximitywa@gmail.com</a>.
             </p>
           </Reveal>
           <div className="lg:col-span-8 divide-y divide-ink/10 border-y border-ink/10">

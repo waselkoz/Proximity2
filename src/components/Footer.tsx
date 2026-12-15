@@ -49,8 +49,8 @@ export default function Footer() {
 
           <div className="md:col-span-3">
             <h2 className="text-sm font-semibold text-white/45">Contact</h2>
-            <a href="mailto:hello@proximity.agency" className="mt-4 block text-lg font-semibold hover:text-crimson-light transition-colors">
-              hello@proximity.agency
+            <a href="mailto:proximitywa@gmail.com" className="mt-4 block text-lg font-semibold hover:text-crimson-light transition-colors">
+              proximitywa@gmail.com
             </a>
             <p className="mt-2 text-white/60">Based in London, working with clients worldwide.</p>
           </div>

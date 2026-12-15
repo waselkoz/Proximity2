@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { SHIMMER_DARK, SHIMMER_LIGHT } from "@/utils/shimmer";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
@@ -56,9 +57,9 @@ export default function Hero() {
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0E0C0F_0%,#0E0C0F_52%,#3A1620_66%,#F3E6EA_82%,#FFFFFF_92%)] text-white">
       {/* the Proximity mark turning slowly behind the stage, fading out before the white area */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[1250px] [mask-image:linear-gradient(to_bottom,black_50%,transparent_85%)]">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[1250px] [content-visibility:auto] [mask-image:linear-gradient(to_bottom,black_50%,transparent_85%)]">
         <div className="absolute left-1/2 top-[420px] sm:top-[440px] w-[640px] sm:w-[980px] -translate-x-1/2 opacity-[0.13] animate-[spin-slow_120s_linear_infinite] will-change-transform">
-          <Image src="/logo-mark-lg.png" alt="" width={1341} height={1299} sizes="(min-width: 640px) 980px, 640px" className="h-auto w-full" />
+          <Image src="/logo-mark-lg.png" alt="" width={1341} height={1299} preload fetchPriority="high" sizes="(min-width: 640px) 980px, 640px" className="h-auto w-full" />
         </div>
       </div>
 
@@ -150,7 +151,7 @@ export default function Hero() {
           >
             <div className="rounded-t-[14px] sm:rounded-t-[22px] bg-[#1d1a1f] p-1.5 sm:p-3 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.75)] ring-1 ring-white/10">
               <div className="relative aspect-[16/9.4] overflow-hidden rounded-[8px] sm:rounded-[10px]">
-                <Image src="/work/md-desktop.webp" alt="The M&D Parfum online store, built by Proximity" fill preload sizes="(min-width: 1080px) 880px, 94vw" className="object-cover object-top" />
+                <Image src="/work/md-desktop.webp" alt="The M&D Parfum online store, built by Proximity" fill preload placeholder={SHIMMER_DARK} sizes="(min-width: 1080px) 880px, 94vw" className="object-cover object-top" />
               </div>
             </div>
             <div className="mx-[-4%] h-3 sm:h-6 rounded-b-[18px] bg-[linear-gradient(#dcd9de,#a7a3aa)]" />
@@ -166,7 +167,7 @@ export default function Hero() {
           >
             <div className="aspect-[9/19] rounded-[28px] sm:rounded-[40px] bg-[#111] p-1.5 sm:p-2.5 shadow-[0_50px_90px_-30px_rgba(10,10,10,0.6)] ring-1 ring-white/15">
               <div className="relative h-full overflow-hidden rounded-[22px] sm:rounded-[31px] bg-white">
-                <Image src="/work/kd-mobile.webp" alt="The King Delivery website on a phone, built by Proximity" fill sizes="(min-width: 640px) 240px, 34vw" className="object-cover object-top" />
+                <Image src="/work/kd-mobile.webp" alt="The King Delivery website on a phone, built by Proximity" fill placeholder={SHIMMER_LIGHT} sizes="(min-width: 640px) 240px, 34vw" className="object-cover object-top" />
               </div>
             </div>
           </motion.div>

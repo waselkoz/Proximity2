@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SHIMMER_LIGHT } from "@/utils/shimmer";
 import type { Shot } from "@/data/projects";
 
 // Static device frames around real screenshots.
@@ -6,7 +7,7 @@ export function Phone({ shot, sizes = "300px", className = "" }: { shot: Shot; s
   return (
     <div className={`rounded-[34px] bg-[#111] p-2 shadow-[0_40px_80px_-30px_rgba(10,10,10,0.55)] ring-1 ring-white/10 ${className}`}>
       <div className="relative aspect-[9/19.5] overflow-hidden rounded-[27px] bg-white">
-        <Image src={shot.src} alt={shot.alt} fill sizes={sizes} className="object-cover object-top" />
+        <Image src={shot.src} alt={shot.alt} fill placeholder={SHIMMER_LIGHT} sizes={sizes} className="object-cover object-top" />
       </div>
     </div>
   );
@@ -21,7 +22,7 @@ export function Browser({ shot, host, sizes = "(min-width: 1024px) 900px, 100vw"
         <span className="h-2.5 w-2.5 rounded-full bg-line" />
         <span className="ml-3 truncate text-xs text-body/70">{host}</span>
       </div>
-      <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} className="h-auto w-full" />
+      <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} placeholder={SHIMMER_LIGHT} sizes={sizes} className="h-auto w-full" />
     </div>
   );
 }
@@ -36,7 +37,7 @@ export function ScrollPhone({ shot, label }: { shot: Shot; label: string }) {
         aria-label={label}
         className="relative aspect-[9/19.5] overflow-y-auto overscroll-contain rounded-[31px] bg-white [scrollbar-width:none] focus-visible:outline-offset-4"
       >
-        <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="320px" className="h-auto w-full" />
+        <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} placeholder={SHIMMER_LIGHT} sizes="320px" className="h-auto w-full" />
       </div>
     </div>
   );

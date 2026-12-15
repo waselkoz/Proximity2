@@ -25,6 +25,7 @@ Pages are server components; only small interactive pieces are client components
   - `/` `src/app/page.tsx`: `Hero`, services (`#services`: dark rounded stage, `ScrollMarquee` words, stacking panels), process + stack (`#process`), recent work (`#work`: dark band with `WorkWall` behind the heading, then project cards), questions (`#faq`, native `<details>`), inquiry form (`#contact`: dark panel with the slowly turning logo mark, echoing the hero).
   - `/portfolio` `src/app/portfolio/page.tsx`: project rows linking to case studies.
   - `/portfolio/[slug]` `src/app/portfolio/[slug]/page.tsx`: case study, statically generated from `PROJECTS`; unknown slugs 404 (`dynamicParams = false`).
+  - `/version` `src/app/version/route.ts`: returns the live build id (`NEXT_PUBLIC_BUILD_ID`, set in `next.config.ts` from Vercel's deployment id), never cached.
   - `icon.png`, `apple-icon.png`, `favicon.ico`, `opengraph-image.png` in `src/app` are file-convention metadata (made from `public/logo-mark-lg.png`).
 - `src/data/projects.ts`: client projects and case-study content, all taken from the live sites. `src/data/services.ts`: the six services (what's inside, platforms) and form extras. Proximity has no fixed prices: never show prices.
 - `src/components/`:
@@ -34,9 +35,14 @@ Pages are server components; only small interactive pieces are client components
   - `Process.tsx` (client): "How we build"; sticky numbered step list on desktop (a rail with numbered dots on smaller screens) with a crimson line that fills on scroll. Each step has a wine-coloured box: photo plus a floating artifact (plan, prototype, demo, test report, launch status), "You get" and "Your part".
   - `ScrollMarquee.tsx` (client): two rows of huge words sliding opposite ways with the scroll. `WorkWall.tsx`: tilted columns of real client screenshots drifting on a CSS loop (each column holds its list twice; items use margin, not gap, so -50% loops exactly).
   - `Device.tsx`: realistic CSS `IPhone`, `Android` and `MacBook` frames, sized in `cqw` of their own width; screen content uses `em`. Don't add `relative` to their outer wrapper: callers position them with `absolute`.
-  - `Configurator.tsx` (client) + `EstimateLink.tsx`: inquiry form with a request summary (no prices); service links preselect a type via the `PICK_EVENT` window event.
+  - `Configurator.tsx` (client) + `EstimateLink.tsx`: inquiry form (service type plus contact details, no extras) with a request summary (no prices); service links preselect a type via the `PICK_EVENT` window event. Contact email everywhere: proximitywa@gmail.com.
   - `Devices.tsx`: `Browser`, `Phone`, `ScrollPhone` frames (ScrollPhone = whole live page scrollable inside a phone, no JS).
   - `ProjectCard.tsx`, `Reveal.tsx` (IntersectionObserver fade-in), `Footer.tsx`.
+- `next.config.ts`: redirects, `experimental.inlineCss` (no render-blocking CSS file), extra `images.imageSizes` (160/192/320 for small phone shots), and a `turbopack.resolveAlias` that swaps Next's legacy polyfill module for the empty `src/utils/empty.ts` (all browsers Next 16 supports have those features).
+- `src/utils/shimmer.ts`: `SHIMMER_DARK` / `SHIMMER_LIGHT` loading placeholders; give every photo or screenshot `<Image>` one via `placeholder`. `src/app/loading.tsx`: page skeleton during navigation (`skeleton` utility in `globals.css`).
+- `SmoothLinks.tsx` (client, in the root layout): same-page `#` links glide when close; far jumps (hero to contact) cross-fade with a View Transition after the images on the landing screen decode (max 450ms). A moment after load it switches every lazy image to eager (skipped on data saver or 2g). `<html data-scroll-behavior="smooth">` makes page changes jump to the top instead of gliding.
+- `FreshVersion.tsx` (client, in the root layout): when a tab comes back into view or out of the back/forward cache, it asks `/version` and reloads if a newer build is live, unless the form has text in it.
+- Performance on phones: the stacking panels use plain CSS sticky; scroll-linked scale and photo drift run only on `(min-width: 1024px) and (pointer: fine)`. No `backdrop-blur` or permanent `will-change` inside the panels. Decorative looping layers use `content-visibility: auto` so they stop painting off screen. Size `sizes` to the real rendered width. Delete `.next` before every build.
 - `src/utils/submitInquiry.ts`: posts form data to a Google Apps Script URL with `mode: "no-cors"`, so the response is opaque and always reported as success.
 - `public/work/`: screenshots and logos captured from the client sites. `public/`: also holds many untracked stray files; do not commit unrelated downloads.
 - `scratch/`: separate npm package with Puppeteer, used for screenshots. Not part of the app.

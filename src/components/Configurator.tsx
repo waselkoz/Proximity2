@@ -3,12 +3,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Check, Mail } from "lucide-react";
 import { submitInquiry } from "@/utils/submitInquiry";
-import { SERVICES, FEATURES, PICK_EVENT, type Service } from "@/data/services";
+import { SERVICES, PICK_EVENT, type Service } from "@/data/services";
 
-// The inquiry form: pick what you need, add extras, send. The side panel sums up the request.
+// The inquiry form: pick what you need, add your details, send. The side panel sums up the request.
 export default function Configurator() {
   const [type, setType] = useState<Service>(SERVICES[0]);
-  const [features, setFeatures] = useState<string[]>([]);
   const [form, setForm] = useState({ name: "", email: "", details: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [sentTo, setSentTo] = useState("");
@@ -23,11 +22,6 @@ export default function Configurator() {
     return () => window.removeEventListener(PICK_EVENT, pick);
   }, []);
 
-  const featureNames = features.map((id) => FEATURES.find((f) => f.id === id)?.label).join(", ");
-
-  const toggle = (id: string) =>
-    setFeatures((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
-
   const submit = async (e: FormEvent) => {
     e.preventDefault(); // the browser has already validated the required email field
     setStatus("sending");
@@ -36,12 +30,11 @@ export default function Configurator() {
         name: form.name,
         email: form.email,
         service: `Software: ${type.label}`,
-        details: `Features: ${featureNames || "None"}\n\n${form.details}`,
+        details: form.details,
       });
       setSentTo(form.email);
       setStatus("sent");
       setForm({ name: "", email: "", details: "" });
-      setFeatures([]);
     } catch {
       setStatus("error");
     }
@@ -73,31 +66,6 @@ export default function Configurator() {
                       <Check aria-hidden size={13} strokeWidth={3} />
                     </span>
                   )}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset className="mt-9">
-          <legend className="text-lg font-bold">
-            Extra features <span className="font-medium text-body">(optional)</span>
-          </legend>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            {FEATURES.map((f) => {
-              const active = features.includes(f.id);
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggle(f.id)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[15px] font-medium transition-colors ${
-                    active ? "border-ink bg-ink text-white" : "border-line text-ink hover:border-ink/30"
-                  }`}
-                >
-                  {active && <Check aria-hidden size={15} strokeWidth={2.5} />}
-                  {f.label}
                 </button>
               );
             })}
@@ -144,7 +112,7 @@ export default function Configurator() {
           {status === "error" && (
             <span className="text-crimson">
               Your request didn&apos;t send. Check your connection and try again, or email{" "}
-              <a href="mailto:hello@proximity.agency" className="underline">hello@proximity.agency</a>.
+              <a href="mailto:proximitywa@gmail.com" className="underline">proximitywa@gmail.com</a>.
             </span>
           )}
         </p>
@@ -159,14 +127,13 @@ export default function Configurator() {
 
           <dl className="mt-8 divide-y divide-white/10 border-y border-white/10">
             <Row label="Platforms" value={type.platforms.join(", ")} />
-            <Row label="Extras" value={featureNames || "None yet"} dim={!featureNames} />
           </dl>
 
           <p className="mt-6 text-sm leading-relaxed text-white/55">
             We reply with a few questions, then send a written plan, a timeline and a quote. No commitment needed.
           </p>
-          <a href="mailto:hello@proximity.agency" className="mt-6 inline-flex items-center gap-2 font-semibold text-white hover:text-crimson-light transition-colors">
-            <Mail aria-hidden size={18} /> hello@proximity.agency
+          <a href="mailto:proximitywa@gmail.com" className="mt-6 inline-flex items-center gap-2 font-semibold text-white hover:text-crimson-light transition-colors">
+            <Mail aria-hidden size={18} /> proximitywa@gmail.com
           </a>
         </div>
       </aside>
@@ -188,11 +155,11 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function Row({ label, value, dim }: { label: string; value: string; dim?: boolean }) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-6 py-4">
       <dt className="text-sm text-white/55">{label}</dt>
-      <dd className={`text-right font-semibold ${dim ? "font-normal text-white/45" : ""}`}>{value}</dd>
+      <dd className="text-right font-semibold">{value}</dd>
     </div>
   );
 }

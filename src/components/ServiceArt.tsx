@@ -5,20 +5,22 @@ import {
 } from "lucide-react";
 import { motion, type MotionValue } from "framer-motion";
 import { Android, IPhone, MacBook } from "@/components/Device";
+import { SHIMMER_DARK, SHIMMER_LIGHT } from "@/utils/shimmer";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-type ArtProps = { photoY: MotionValue<string> };
+// photoY is only passed on large screens with a mouse; phones get a still photo (see ServiceStack).
+type ArtProps = { photoY?: MotionValue<string> };
 
 // Artwork for each service panel: a photo of the setting the software is used in, with realistic devices on top.
 // Client work uses real screenshots; the other screens are written out with believable content, never grey bars.
 // Sizes use the scene's container units (cqw/cqh), so each composition keeps its shape from 360px to 720px wide.
 
-function Scene({ photo, photoY, focus = "center", children }: { photo: string; photoY: MotionValue<string>; focus?: string; children: React.ReactNode }) {
+function Scene({ photo, photoY, focus = "center", children }: { photo: string; photoY?: MotionValue<string>; focus?: string; children: React.ReactNode }) {
   return (
-    <div className="absolute inset-2 overflow-hidden rounded-[20px] [container-type:size] sm:inset-3 sm:rounded-[26px] lg:inset-4 lg:left-0">
+    <div className="absolute inset-2 isolate overflow-hidden rounded-[20px] [container-type:size] sm:inset-3 sm:rounded-[26px] lg:inset-4 lg:left-0">
       {/* taller than the scene so it can drift while the panel is pinned */}
-      <motion.div style={{ y: photoY }} className="absolute inset-x-0 -inset-y-[9%] will-change-transform">
-        <Image src={photo} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: focus }} />
+      <motion.div style={photoY ? { y: photoY } : undefined} className={`absolute inset-x-0 -inset-y-[9%] ${photoY ? "will-change-transform" : ""}`}>
+        <Image src={photo} alt="" fill placeholder={SHIMMER_DARK} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={{ objectPosition: focus }} />
       </motion.div>
       <div aria-hidden className="absolute inset-0 bg-linear-to-b from-black/30 via-black/5 to-black/55" />
       {children}
@@ -49,7 +51,7 @@ function Float({ className = "", delay = 0.7, children }: { className?: string; 
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.7, delay, ease: EASE }}
-      className={`absolute z-10 rounded-[1.1em] bg-white/90 p-[0.8em] text-[clamp(10px,1.9cqw,14px)] leading-snug text-ink shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] backdrop-blur-md ${className}`}
+      className={`absolute z-10 rounded-[1.1em] bg-white/95 p-[0.8em] text-[clamp(10px,1.9cqw,14px)] leading-snug text-ink shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)] ${className}`}
     >
       {children}
     </motion.div>
@@ -67,12 +69,12 @@ function Credit({ logo, children }: { logo: string; children: React.ReactNode })
 
 /** A real full-page mobile capture inside a phone, below the status bar, slowly scrolling top to bottom and back,
  *  with the browser's address pill at the bottom. `to` = how far to scroll, as a share of the page height. */
-function Shot({ src, alt, url, height, to, seconds }: { src: string; alt: string; url: string; height: number; to: string; seconds: number }) {
+function Shot({ src, alt, url, height, to, seconds, sizes }: { src: string; alt: string; url: string; height: number; to: string; seconds: number; sizes: string }) {
   return (
     <>
       <div className="absolute inset-x-0 bottom-0 top-[6.5%] overflow-hidden">
-        <div className="will-change-transform" style={{ animation: `site-scroll ${seconds}s ease-in-out 1.5s infinite alternate`, ["--to" as string]: to }}>
-          <Image src={src} alt={alt} width={585} height={height} sizes="(min-width: 1024px) 300px, 40vw" className="h-auto w-full" />
+        <div style={{ animation: `site-scroll ${seconds}s ease-in-out 1.5s infinite alternate`, ["--to" as string]: to }}>
+          <Image src={src} alt={alt} width={585} height={height} placeholder={SHIMMER_LIGHT} sizes={sizes} className="h-auto w-full" />
         </div>
       </div>
       <span className="absolute inset-x-[7%] bottom-[3.2%] z-10 flex h-[5%] items-center justify-center gap-[0.4em] rounded-full bg-white/92 text-[0.85em] font-medium text-ink/80 shadow-[0_4px_14px_rgba(0,0,0,0.18)]">
@@ -207,12 +209,12 @@ function WebsiteArt({ photoY }: ArtProps) {
       <Credit logo="/work/kd-logo.webp">King Delivery, built by Proximity</Credit>
       <Rise className="bottom-[8%] left-[3%] w-[min(98cqw,136cqh)]">
         <MacBook url="king-delivery.site">
-          <Image src="/work/kd-desktop.webp" alt="The King Delivery website on a laptop" fill sizes="(min-width: 1024px) 640px, 90vw" className="object-cover object-top" />
+          <Image src="/work/kd-desktop.webp" alt="The King Delivery website on a laptop" fill placeholder={SHIMMER_LIGHT} sizes="(min-width: 1024px) 640px, 90vw" className="object-cover object-top" />
         </MacBook>
       </Rise>
       <Rise delay={0.3} className="bottom-[3%] right-[4%] w-[min(25cqw,40cqh)]">
         <IPhone>
-          <Shot src="/work/kd-mobile-full.webp" height={8151} to="-84%" seconds={70} alt="The King Delivery website on a phone" url="king-delivery.site" />
+          <Shot src="/work/kd-mobile-full.webp" height={8151} to="-84%" seconds={70} sizes="(min-width: 1024px) 170px, 100px" alt="The King Delivery website on a phone" url="king-delivery.site" />
         </IPhone>
       </Rise>
     </Scene>
@@ -228,14 +230,14 @@ function StoreArt({ photoY }: ArtProps) {
       <Rise delay={0.15} className="left-1/2 top-[19%] w-[min(34cqw,35cqh)] -translate-x-[96%] -rotate-[4deg]">
         <Android>
           <div className="absolute inset-x-0 bottom-0 top-[6.5%]">
-            <Image src="/work/md-ar-mobile.webp" alt="The M&D Parfum store in Arabic" fill sizes="(min-width: 1024px) 260px, 35vw" className="object-cover object-top" />
+            <Image src="/work/md-ar-mobile.webp" alt="The M&D Parfum store in Arabic" fill placeholder={SHIMMER_DARK} sizes="(min-width: 1024px) 240px, 130px" className="object-cover object-top" />
           </div>
           <HomeBar />
         </Android>
       </Rise>
       <Rise className="left-1/2 top-[13%] w-[min(40cqw,40cqh)] -translate-x-[22%] rotate-[2deg]">
         <IPhone>
-          <Shot src="/work/md-mobile-full.webp" height={4590} to="-72%" seconds={40} alt="The M&D Parfum store in French" url="m38dparfum.com" />
+          <Shot src="/work/md-mobile-full.webp" height={4590} to="-72%" seconds={40} sizes="(min-width: 1024px) 270px, 150px" alt="The M&D Parfum store in French" url="m38dparfum.com" />
         </IPhone>
       </Rise>
     </Scene>

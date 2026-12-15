@@ -6,6 +6,7 @@ import { MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, BellRing, Check, Globe, ShieldCheck } from "lucide-react";
 import { SiAppstore, SiGoogleplay } from "react-icons/si";
 import { IPhone } from "@/components/Device";
+import { SHIMMER_DARK } from "@/utils/shimmer";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -125,9 +126,9 @@ export default function Process() {
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true, margin: "-10% 0px" }}
                     transition={{ duration: 2.4, ease: EASE }}
-                    className="absolute inset-0 will-change-transform"
+                    className="absolute inset-0"
                   >
-                    <Image src={s.photo} alt="" fill sizes="(min-width: 1024px) 520px, (min-width: 768px) 55vw, 90vw" className="object-cover" style={{ objectPosition: s.focus }} />
+                    <Image src={s.photo} alt="" fill placeholder={SHIMMER_DARK} sizes="(min-width: 1024px) 520px, (min-width: 768px) 55vw, 90vw" className="object-cover" style={{ objectPosition: s.focus }} />
                   </motion.div>
                   <div aria-hidden className="absolute inset-0 bg-linear-to-t from-[#1A0910]/80 via-[#1A0910]/20 to-[#1A0910]/10 md:bg-linear-to-r md:from-[#1A0910]/10 md:via-[#1A0910]/25 md:to-[#1A0910]/80" />
                   <s.Visual />

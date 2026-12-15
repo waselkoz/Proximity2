@@ -20,7 +20,7 @@ export default function ScrollMarquee({ rows }: { rows: [string[], string[]] }) 
           {[...words, ...words, ...words].map((w, n) => (
             <span key={n} className="flex items-center gap-[0.35em]">
               <span className={r ? "text-white/15" : "text-white"}>{w}</span>
-              <Image src="/logo-mark.png" alt="" width={64} height={62} className="h-[0.42em] w-auto opacity-90" />
+              <Image src="/logo-mark-sm.webp" alt="" width={112} height={109} unoptimized className="h-[0.42em] w-auto opacity-90" />
             </span>
           ))}
         </motion.div>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SHIMMER_LIGHT } from "@/utils/shimmer";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Project } from "@/data/projects";
@@ -21,6 +22,7 @@ export default function ProjectCard({ project }: { project: Project }) {
               src={project.image}
               alt={`${project.title} website`}
               fill
+              placeholder={SHIMMER_LIGHT}
               sizes="(min-width: 1024px) 600px, 100vw"
               className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
@@ -28,7 +30,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         </div>
         <div className="absolute bottom-[-6%] right-[4%] w-[24%] rounded-[18px] sm:rounded-[24px] bg-[#111] p-1 sm:p-1.5 shadow-[0_24px_40px_-16px_rgba(10,10,10,0.5)] transition-transform duration-700 ease-out group-hover:-translate-y-2">
           <div className="relative aspect-[9/17] overflow-hidden rounded-[14px] sm:rounded-[19px] bg-white">
-            <Image src={project.mobileImage} alt={`${project.title} on a phone`} fill sizes="(min-width: 1024px) 150px, 24vw" className="object-cover object-top" />
+            <Image src={project.mobileImage} alt={`${project.title} on a phone`} fill placeholder={SHIMMER_LIGHT} sizes="(min-width: 1024px) 150px, 24vw" className="object-cover object-top" />
           </div>
         </div>
       </div>

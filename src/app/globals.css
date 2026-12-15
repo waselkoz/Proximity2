@@ -68,6 +68,24 @@
   to { transform: translateY(0); }
 }
 
+/* Loading skeleton block (app/loading.tsx): a light sweep moves across it. Transform only. */
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-line);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    animation: skeleton-sweep 1.3s ease-in-out infinite;
+  }
+}
+
 /* Fine film grain over a section background. Sits under the content (z-index -1 inside an isolated box). */
 @utility grain {
   position: relative;
