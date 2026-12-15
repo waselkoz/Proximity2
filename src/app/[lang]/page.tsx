@@ -44,11 +44,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* SERVICES: a dark stage; big words drift with the scroll, then the colour panels stack */}
       <section id="services" className="scroll-mt-20 px-2 pt-16 sm:px-3 sm:pt-24">
-        <div className="grain rounded-[28px] bg-night pt-20 pb-1 text-white [--grain:0.14] sm:rounded-[36px] sm:pt-28">
-          {/* crimson ribbons behind the heading and the moving words; under the grain (z -2 vs -1) */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-2 h-[640px] overflow-hidden rounded-t-[28px] sm:h-[860px] sm:rounded-t-[36px]">
-            <Ribbons tone="dark" />
-          </div>
+        <div className="grain rounded-[28px] bg-night pt-20 pb-16 text-white [--grain:0.14] sm:rounded-[36px] sm:pt-28 sm:pb-24">
+          {/* crimson ribbons behind the heading and the moving words; under the grain (z -2 vs -1). The ribbon then runs
+              on down the page: out from under the last panel into the next section, and so on to the contact form. */}
+          <Ribbons tone="dark" className="-z-2 rounded-t-[28px] sm:rounded-t-[36px]" />
+          <Ribbons tone="dark" cross="left" at="end" className="-z-2 rounded-b-[28px] sm:rounded-b-[36px]" />
           <div className={container}>
             <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <h2 className="lg:col-span-7 text-[clamp(2.8rem,6.4vw,5.75rem)] font-display leading-[0.95] tracking-[-0.04em]">{t.services.title}</h2>
@@ -80,10 +80,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* PROCESS + STACK */}
       <section id="process" className="scroll-mt-20 p-2 sm:p-3">
         <div className="grain rounded-[28px] bg-crimson-soft pt-20 pb-24 [--grain:0.22] sm:rounded-[36px] sm:pt-28 sm:pb-32">
-        {/* white ribbons mirroring the ones on the dark stage, raised to sweep behind the heading */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-2 h-[400px] overflow-hidden rounded-t-[28px] sm:h-[620px] sm:rounded-t-[36px]">
-          <Ribbons tone="light" className="-translate-y-[22%] -scale-x-100" />
-        </div>
+        {/* the ribbon from the dark stage comes in white across the top, behind the heading, and leaves at the bottom */}
+        <Ribbons tone="light" cross="left" at="start" className="-z-2 rounded-t-[28px] sm:rounded-t-[36px]" />
+        <Ribbons tone="light" cross="right" at="end" className="-z-2 rounded-b-[28px] sm:rounded-b-[36px]" />
         <div className={container}>
           <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2 className="lg:col-span-7 text-[clamp(2.8rem,6.4vw,5.75rem)] font-display leading-[0.95] tracking-[-0.04em]">{t.process.title}</h2>
@@ -112,6 +111,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section id="work" className="scroll-mt-24 pb-24 sm:pb-32">
         <div className="px-2 sm:px-3">
           <div className="relative h-[460px] overflow-hidden rounded-[28px] bg-night text-white sm:h-[540px] sm:rounded-[36px]">
+            {/* the ribbon runs behind the screens, showing between them */}
+            <Ribbons tone="dark" cross="right" at="start" />
             <WorkWall />
             <div aria-hidden className="absolute inset-0 bg-linear-to-t from-night via-night/75 to-night/25 lg:bg-linear-to-r lg:from-night lg:via-night/80 lg:to-night/10 rtl:lg:bg-linear-to-l" />
             <div className={`${container} relative flex h-full flex-col justify-end pb-10 sm:pb-14 lg:justify-center lg:pb-0`}>
@@ -133,7 +134,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-24 bg-mist py-24 sm:py-32">
+      <section id="faq" className="relative isolate scroll-mt-24 overflow-hidden bg-mist py-24 sm:py-32">
+        {/* the ribbon again, coming in from the side and on into the contact panel */}
+        <Ribbons tone="light" cross="left" at="end" className="-z-1" />
         <div className={`${container} grid gap-12 lg:grid-cols-12`}>
           <Reveal className="lg:col-span-4">
             <h2 className="text-[clamp(2.4rem,4.6vw,3.75rem)] font-display leading-[1.02] tracking-[-0.03em]">{t.faq.title}</h2>
@@ -160,6 +163,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* CONTACT / CONFIGURATOR */}
       <section id="contact" className="scroll-mt-24 p-2 sm:p-3">
         <div className="grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-night text-white [--grain:0.14]">
+          <Ribbons tone="dark" cross="left" at="start" className="-z-2" />
           {/* the Proximity mark from the hero, turning slowly in the corner: the page ends where it began */}
           {/* data-loop: the spin pauses while the section is off screen (PauseLoops), and while the form is in use (globals.css) */}
           <div aria-hidden data-loop className="pointer-events-none absolute inset-0 [content-visibility:auto]">

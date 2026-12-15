@@ -36,7 +36,8 @@ function Rise({ className = "", delay = 0, from = 80, children }: { className?: 
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 1.1, delay, ease: EASE }}
-      className={`absolute ${className}`}
+      // isolate: the device's own layers (notch z-20, glare z-30) stay inside it, under the floating cards
+      className={`absolute isolate ${className}`}
     >
       {children}
     </motion.div>
